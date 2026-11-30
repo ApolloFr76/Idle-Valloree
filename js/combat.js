@@ -29,7 +29,7 @@ function purgeDots(m){if(!S.mon||!S.mdot)return 0;const st=stats();let v=0;for(c
 /* Écho (Chronomancien) : historique des dégâts des dernières secondes */
 const ECHO=[];
 function hitMon(r,kind){
-  if(!S.mon||S.ko>0)return;dotProcs(r,kind);{const t=S.time;ECHO.push([t,r.v]);while(ECHO.length&&ECHO[0][0]<t-6)ECHO.shift()}
+  if(!S.mon||S.ko>0)return;dotProcs(r,kind);if(kind!=="echo"){const t=S.time;ECHO.push([t,r.v]);while(ECHO.length&&ECHO[0][0]<t-6)ECHO.shift()}
   {const stL=dotProcs.st||stats();if(stL.leech&&(kind==="auto"||kind==="click"||kind==="spell")){const mh=stL.maxHp;S.hp=Math.min(mh,S.hp+mh*stL.leech)}}if(fx&&(kind==="click"||kind==="auto"))heroAtk();S.mon.hp-=r.v;inc("dmg",r.v);mx("maxHit",r.v);if(kind==="click"||kind==="spell")sfx(r.crit?"crit":"hit");
   if(fx){floatNum((r.sup?"SUPER ":"")+fmt(r.v)+(r.crit?" !":""),(r.sup?"crit super ":r.crit?"crit ":"")+(kind==="dot"?"dot ":"")+(r.r<0?"eff":r.r>0?"resi":""));replayCls($("mon"),"hit");if((r.crit||r.v>S.mon.max*.2)&&kind!=="dot")VIE.ouch();if(r.crit&&(kind==="click"||kind==="spell")&&performance.now()-(hitMon.ct||0)>250){hitMon.ct=performance.now();FX.crit()}}
   if(S.mon.hp<=0)kill();
@@ -108,7 +108,7 @@ function cast(sp,auto){
     else if(f.t==="dot")S.dots.push({m:f.m*sm,until:S.time+f.d,acc:0});
     if(f.t==="summon"){S.summ=(S.summ||[]).filter(x=>x.until>S.time);for(let k=0;k<f.n;k++)S.summ.push({until:S.time+f.d,m:f.m*sm*spiritF()});if(fx&&typeof ANIM.summon==="function")ANIM.summon(f.n,f.d)}
     if(f.t==="multi")for(let k=0;k<f.n;k++)setTimeout(()=>{if(S.mon&&S.ko<=0)hitMon(roll(f.m*sm,stats()),"spell")},(dl||0)+k*f.gap);
-    if(f.t==="echo"){const go=()=>{const t=S.time,v=ECHO.filter(e=>e[0]>=t-f.s).reduce((a,e)=>a+e[1],0);if(v>0){hitMon({v:Math.round(v),crit:false,r:0},"spell");if(fx)floatNum("Écho !","crit")}};if(dl)setTimeout(go,dl);else go()}
+    if(f.t==="echo"){const go=()=>{const t=S.time,v=ECHO.filter(e=>e[0]>=t-f.s).reduce((a,e)=>a+e[1],0);if(v>0){hitMon({v:Math.round(v),crit:false,r:0},"echo");if(fx)floatNum("Écho !","crit")}};if(dl)setTimeout(go,dl);else go()}
     if(f.t==="purge"){const go=()=>{const v=purgeDots(f.m);if(fx&&v>0)floatNum("Purge !","crit")};if(dl)setTimeout(go,dl);else go()}
     if(f.t==="brew")brewFree(f.p);
     /* combo apporté par un sort (Pas de lame, même en lancement automatique) : jamais au-delà de f.cap (80),

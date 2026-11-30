@@ -6,6 +6,8 @@
    au-delà du plafond habituel de 0,3 s, à partir du niveau P2_LVL (200). Bonus = DODGE_SPD_K × surplus, au plus +DODGE_SPD_MAX ; second plafond : jamais moins de ATK_MIN s entre deux coups, élixirs compris. */
 const DODGE_CAP=.6,DODGE_SPD_K=.6,DODGE_SPD_MAX=.5,ATK_MIN=.15,DODGE_SPD_RAMP=800;   /* le bonus monte de 0 au niveau 200 à son plein effet au niveau 1000 */
 const CRIT_OVER_K=1;
+/* Dégâts sur la durée : ils ne font jamais de coup critique, mais profitent d'une part (DOT_CRIT) du bonus moyen des critiques du héros */
+const DOT_CRIT=.1;
 const critOverM=x=>x>0?CRIT_OVER_K*Math.log10(1+x/100):0;
 function itemStats(inst){const it=ITEMS[inst.id],m=(it.slot==="trophee"?1+.25*dimR(inst.e||0):1+.1*(inst.e||0))*rarOf(inst).m,o={};for(const k in it.stats)o[k]=Math.round(it.stats[k]*m);if(it.fx)for(const k in it.fx)o[k]=(o[k]||0)+it.fx[k];return o}
 function enchCost(inst){
@@ -37,6 +39,7 @@ function stats(){
   s.critC=Math.min(100,s.crit+bcrit);
   /* Super critique : la chance de critique au-delà de 100 % (jusqu'à 200 %) devient la chance qu'un critique soit « super » (dégâts critiques ×2) */
   s.superC=Math.max(0,Math.min(100,s.crit+bcrit-100));s.critShow=Math.min(200,s.crit+bcrit);   /* affichage : de 0 à 200 % */s.critOver=Math.max(0,s.crit+bcrit-200);s.critM=+(C.critMult+s.critBonus+(arb("g3")?.2:0)+critOverM(s.critOver)*Math.min(1,Math.max(0,(S.lvl-P2_LVL)/DODGE_SPD_RAMP))).toFixed(2);
+  s.dotCrit=1+DOT_CRIT*s.critC/100*(s.critM*(1+s.superC/100)-1);for(const k in s.dotPer)s.dotPer[k]*=s.dotCrit;
   s.dodgeOver=C.dodgeMult>1&&S.lvl>=P2_LVL?Math.max(0,s.agi/(s.agi+400)*C.dodgeMult-DODGE_CAP):0;s.spdOver=Math.min(DODGE_SPD_MAX,DODGE_SPD_K*s.dodgeOver)*Math.min(1,Math.max(0,(S.lvl-P2_LVL)/DODGE_SPD_RAMP));
   s.interval=Math.max(ATK_MIN,Math.max(.3,1.3/(1+s.agi/150)/Math.max(.2,1+s.pctSpd/100))/(1+s.spdOver)/bspd);
   s.dodge=S.buffs.some(b=>b.k==="dodge")?1:Math.min(DODGE_CAP,s.agi/(s.agi+400)*C.dodgeMult);   /* Voile de l'Ombre : esquive totale */

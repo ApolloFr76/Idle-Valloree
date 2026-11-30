@@ -14,6 +14,9 @@ const UPDATE_LOGS=[
     "Équilibrage des classes : Druide +35 % de dégâts sur la durée ; Alchimiste +33 % de dégâts sur la durée ; Pillard et Géomancien un peu plus de dégâts ; Berserker : son passif Soif de sang donne +1 % de vol de vie (au lieu de +5 %).",
     "Le critique récupéré au-delà de 200 % monte lui aussi progressivement, du niveau 200 au niveau 1000 : les classes agiles ne prennent plus une avance excessive vers le niveau 500.",
     "Druide : ses coups directs font 90 % des dégâts normaux au lieu de 75 %. Gardien : nouveau bonus « Jeune rempart », +30 % de dégâts au début de la partie, qui s'efface jusqu'au niveau 1000 (le temps que Bastion prenne le relais).",
+    "Correction : l'Écho du Chronomancien ne rejoue plus les Échos précédents. Avec des recharges très courtes, chaque Écho contenait le précédent et les dégâts grossissaient sans limite.",
+    "Les dégâts sur la durée (poison, brûlure, gelure, saignement) ne font toujours pas de coup critique, mais profitent maintenant de 10 % du bonus moyen de vos critiques. Le Druide et l'Alchimiste ne décrochent plus quand votre équipement donne beaucoup de critique.",
+    "Invocateur : ses dégâts de base passent de 100 % à 150 %. Alchimiste : dégâts sur la durée un peu plus forts.",
     "Équilibrage : avec un équipement légendaire enchanté à +10, les classes font maintenant entre 0,8 et 1,35 fois les dégâts de la classe du milieu, du niveau 1000 au niveau 5000 : les plus fortes en dégâts (Mage, Runiste, Lame-danseuse) sont aussi les plus fragiles, les plus faibles (Pillard, Géomancien) les plus solides."]},
   {date:"30 novembre 2026",title:"Nouvel écran de choix de classe",items:[
     "Le choix de classe au départ est plus lisible : une grille de portraits à gauche, et à droite la fiche de la classe choisie (grand portrait, description et ses 3 sorts).",

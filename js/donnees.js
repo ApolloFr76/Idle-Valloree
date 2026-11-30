@@ -38,12 +38,12 @@ CLASSES.berserk={name:"Berserker",col:"#a8442a",desc:"Plus il est blessé, plus 
           {id:"b2",name:"Rage",lvl:10,cd:20,txt:"Dégâts ×2 mais dégâts subis ×1,5 pendant 10 s",fx:[{t:"buff",k:"dmg",v:2,d:10},{t:"buff",k:"def",v:1.5,d:10}]},
           {id:"b3",name:"Massacre",lvl:25,cd:30,txt:"6 coups à 150 % en 2 secondes",fx:[{t:"multi",n:6,m:1.5,gap:330}]}]};
 /* Invocateur : compagnons +35 % et 20 % moins chers, invoque des esprits qui se renforcent avec le niveau */
-CLASSES.invoc={name:"Invocateur",col:"#8a4ac8",desc:"Classe des compagnons : ils font +35 % de dégâts et coûtent 20 % moins cher. Invoque des esprits qui se renforcent avec le niveau.",base:{sagesse:15},critMult:1.6,def:1,regen:.012,hpMult:.95,dodgeMult:1,dmgMult:1,spellMult:1,cdMult:1,allyBonus:1.35,allyCost:.8,spiritRamp:[.5,600],
+CLASSES.invoc={name:"Invocateur",col:"#8a4ac8",desc:"Classe des compagnons : ils font +35 % de dégâts et coûtent 20 % moins cher. Invoque des esprits qui se renforcent avec le niveau.",base:{sagesse:15},critMult:1.6,def:1,regen:.012,hpMult:.95,dodgeMult:1,dmgMult:1.5,spellMult:1,cdMult:1,allyBonus:1.35,allyCost:.8,spiritRamp:[.5,600],
   spells:[{id:"i1",name:"Esprit lié",lvl:1,cd:8,txt:"Invoque 2 esprits qui frappent à 400 %/s pendant 8 s",fx:[{t:"summon",n:2,m:4,d:8}]},
           {id:"i2",name:"Pacte",lvl:10,cd:20,txt:"Compagnons ×1,5 pendant 10 s",fx:[{t:"buff",k:"ally",v:1.5,d:10}]},
           {id:"i3",name:"Armée spectrale",lvl:25,cd:35,txt:"Invoque 5 esprits (400 %/s chacun) pendant 15 s",fx:[{t:"summon",n:5,m:4,d:15}]}]};
 /* Alchimiste : maître des potions (élixirs ×2 de durée, soins +50 %), chaque coup pose de la Brûlure, ses fioles alimentent le Grand œuvre */
-CLASSES.alchi={name:"Alchimiste",col:"#e0823a",desc:"Maître des potions : ses élixirs durent deux fois plus longtemps et ses potions de soin rendent 50 % de plus. Chaque coup pose de la Brûlure.",base:{sagesse:10,brulure:20},critMult:1.7,def:1,regen:.012,hpMult:1,dodgeMult:1,dmgMult:1.05,spellMult:1,cdMult:1,dotMult:2,autoDot:"brulure",potBoost:{d:2,heal:1.5},
+CLASSES.alchi={name:"Alchimiste",col:"#e0823a",desc:"Maître des potions : ses élixirs durent deux fois plus longtemps et ses potions de soin rendent 50 % de plus. Chaque coup pose de la Brûlure.",base:{sagesse:10,brulure:20},critMult:1.7,def:1,regen:.012,hpMult:1,dodgeMult:1,dmgMult:1.05,spellMult:1,cdMult:1,dotMult:2.15,autoDot:"brulure",potBoost:{d:2,heal:1.5},
   spells:[{id:"al1",name:"Fiole incendiaire",lvl:1,cd:6,txt:"Frappe à 200 % et ajoute 3 charges de brûlure",fx:[{t:"hit",m:2},{t:"dot",k:"brulure",n:3}]},
           {id:"al2",name:"Distillation",lvl:10,cd:40,txt:"Boit gratuitement un de vos élixirs qui n'est pas encore actif (sans le consommer) ; sinon rend 25 % des PV",fx:[{t:"brew",p:.25}]},
           {id:"al3",name:"Grand œuvre",lvl:25,cd:30,txt:"Fait exploser d'un coup toutes les charges du monstre (brûlure, poison, gelure, saignement), à 200 %",fx:[{t:"purge",m:2}]}]};
