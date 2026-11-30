@@ -19,7 +19,8 @@ function spawnPk(){let r=Math.random()*PICKUPS.reduce((a,p)=>a+p.w,0),p=PICKUPS[
 function drawPk(){const old=$("pk");if(old)old.remove();if(!S.pk)return;const p=PICKUPS.find(q=>q.id===S.pk.id);
   const b=document.createElement("button");b.id="pk";b.className="pickup";b.dataset.a="pickup";b.dataset.key="E";b.title=p.name;b.setAttribute("aria-label","Attraper : "+p.name);
   b.style.left=S.pk.x+"%";b.style.top=S.pk.y+"%";b.style.setProperty("--g",p.g);b.innerHTML=PX.img(PX.pickup(p.id));$("arena").appendChild(b)}
-function pkBuff(k,v,d,n){S.buffs=S.buffs.filter(b=>b.n!==n);S.buffs.push({k,v,until:S.time+d,n})}
+/* un sort à plusieurs effets (Rage, Accélération, Voile…) garde tous ses bonus : on ne remplace que le même effet du même nom */
+function pkBuff(k,v,d,n){S.buffs=S.buffs.filter(b=>!(b.n===n&&b.k===k));S.buffs.push({k,v,until:S.time+d,n})}
 function takePk(){
   if(!S.pk)return;sfx("pickup");const p=PICKUPS.find(q=>q.id===S.pk.id);S.pk=null;drawPk();S.pkN++;S.pkNext=S.time+(PK_MIN+Math.random()*(PK_MAX-PK_MIN))*(up("aimant")?.7:1)*(1-talV("t_trefle")/100)*(evOn("nuit")?.5:1);inc("pickups");qProg("pickup");
   let msg="";
@@ -66,10 +67,14 @@ function brew(id,n){const r=RES[id];let made=0;while(n-->0){if(S.jobs.herboriste
 /* Récompense d'une quête du jour terminée (bouton ou amélioration Messager) */
 function claimQuest(i){const q=S.q&&S.q.list[i];if(!q||!q.done||q.claimed)return;q.claimed=true;gainEcus(q.ecus);if(q.xp)gainXp(q.xp);inc("quests");log(`Récompense de quête : <span class="g">+${fmt(q.ecus)} écus</span>${q.xp?`, <span class="x">+${fmt(q.xp)} XP</span>`:""}`,"g");
   if(S.q.list.every(x=>x.claimed)&&!S.q.bonus){S.q.bonus=true;S.souls++;S.soulsTotal=(S.soulsTotal||0)+1;log("Toutes les quêtes du jour sont terminées : +1 éclat d'âme !","g");toast("+1 éclat d'âme")}dirty=true}
-function drink(id,auto){const r=RES[id];if(!r||r.kind!=="p"||!(S.res[id]>0)||S.ko>0)return;const st=stats();S.res[id]--;inc("potions");
-  if(r.fx.heal){const h=Math.round(st.maxHp*r.fx.heal);S.hp=Math.min(st.maxHp,S.hp+h);if(fx){floatNum("+"+fmt(h),"heal");FX.heal()}}
-  else pkBuff(r.fx.k,r.fx.v,r.fx.d*(arb("r8")?2:1),r.name);
-  if(!auto)log(`Vous buvez : ${r.name}.`,"w");dirty=true;drawPots()}
+/* free : potion bue sans être consommée (Distillation de l'Alchimiste) ; potBoost : bonus de classe aux potions */
+function drink(id,auto,free){const r=RES[id];if(!r||r.kind!=="p"||!(S.res[id]>0)||S.ko>0)return;const st=stats(),pb=(CLASSES[S.cls]&&CLASSES[S.cls].potBoost)||null;if(!free){S.res[id]--;inc("potions")}
+  if(r.fx.heal){const h=Math.round(st.maxHp*r.fx.heal*(pb?pb.heal:1));S.hp=Math.min(st.maxHp,S.hp+h);if(fx){floatNum("+"+fmt(h),"heal");FX.heal()}}
+  else pkBuff(r.fx.k,r.fx.v,r.fx.d*(arb("r8")?2:1)*(pb?pb.d:1),r.name);
+  if(!auto)log(free?`Distillation : ${r.name} (sans la consommer).`:`Vous buvez : ${r.name}.`,"w");dirty=true;drawPots()}
+/* Distillation : le premier élixir possédé qui n'est pas actif, sinon un soin */
+function brewFree(p){const id=POTIONS.map(q=>q[0]).find(id=>RES[id].fx.k&&S.res[id]>0&&!S.buffs.some(b=>b.n===RES[id].name));
+  if(id){drink(id,false,true);return}const st=stats(),h=Math.round(st.maxHp*(p||.25));S.hp=Math.min(st.maxHp,S.hp+h);if(fx){floatNum("+"+fmt(h),"heal");FX.heal()}}
 let potSig="";
 function drawPots(){const ids=POTIONS.map(p=>p[0]).filter(id=>S.res[id]>0),AB=S.autoBuff||{},heal1=ids.find(id=>RES[id].fx.heal),sig=ids.map(id=>id+S.res[id]+(AB[id]?"a":"")).join()+S.autoPot+up("potauto");if(sig===potSig)return;potSig=sig;
   $("pots").innerHTML=ids.length||S.autoPot?ids.map(id=>{const b=`<button class="btn" data-a="drink" data-r="${id}"${id===["p_gsoin","p_soin"].find(q=>S.res[q]>0)?` data-key="S"`:""} data-tip="r:${id}" style="--ic:${RES[id].col}" title="${RES[id].txt}"><span style="color:${RES[id].col}">${glyph("potion").replace("<svg",'<svg style="width:14px;height:14px;vertical-align:-2px"')}</span> ${RES[id].name} <span class="num muted">×${S.res[id]}</span></button>`;

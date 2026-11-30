@@ -10,7 +10,7 @@ document.addEventListener("click",e=>{ptrDown=false;
   const b=e.target.closest("[data-a]");if(!b)return;const a=b.dataset.a;
   if(a==="auto")return;
   switch(a){
-    case"pick":pick=b.dataset.k;S.name=$("heroName").value;showCreate();break;
+    case"pick":pick=b.dataset.k;S.name=$("heroName").value;showCreate();clsFicheShow();break;
     case"start":{S.cls=pick;S.name=($("heroName").value||"Aventurier").trim().slice(0,20)||"Aventurier";S.hp=stats().maxHp;$("ov").hidden=true;log(`Bienvenue, ${esc(S.name)}. La Prairie des Clochettes vous attend.`,"g");boot2();save();if(!S.tutoDone)setTimeout(tutoStart,400);break}
     case"closeOv":$("ov").hidden=true;break;
     case"syncInfo":otab="save";S.tab="opts";UI.open(true);renderPanel(true);break;
@@ -34,7 +34,8 @@ document.addEventListener("click",e=>{ptrDown=false;
     case"ctab":ctab=b.dataset.t;renderPanel();break;
     case"pfC":{const c=CADRE_ID[b.dataset.k];if(cadreOk(c)){profS().c=c[0];dirty=true}renderPanel(true);break}
     case"pfE":profS().e=b.dataset.k;dirty=true;renderPanel(true);break;
-    case"clsSwap":{const k=b.dataset.k,c=clsCost();if(!CLASSES[k]||k===S.cls||S.souls<c)break;S.souls-=c;S.clsSwaps=(S.clsSwaps||0)+1;S.cls=k;S.cds={};S.buffs=[];S.hp=Math.min(S.hp,stats().maxHp);drawHero();drawSpells();mbSig="";log(`Vous devenez ${CLASSES[k].name}.`,"g");toast(`Nouvelle classe : ${CLASSES[k].name}`);renderPanel(true);break}
+    case"clsSwap":{swapCls(b.dataset.k);clsView=S.cls;renderPanel(true);break}
+    case"clsView":{clsView=b.dataset.k;renderPanel(true);clsFicheShow();break}
     case"goalsToggle":S.opt.goalsOpen=!S.opt.goalsOpen;goalSig="";drawGoals();break;
     case"tutoNext":tutoI++;tutoDraw();break;
     case"tutoPrev":tutoI=Math.max(0,tutoI-1);tutoDraw();break;

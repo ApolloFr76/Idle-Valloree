@@ -28,10 +28,14 @@ function tick(dt){VIE.tick(dt);
       if(S.mon){S.allyDotAcc=S.allyDotAcc||{};for(const id in ALLY_DOT){const l=S.allies[id]||0;if(!l)continue;const[k,r]=ALLY_DOT[id];S.allyDotAcc[k]=(S.allyDotAcc[k]||0)+r*dt;const n=Math.floor(S.allyDotAcc[k]);if(n>0){S.allyDotAcc[k]-=n;addDot(k,n)}}}
       dotTick(dt,st);
       /* esprits invoqués (Invocateur) : un coup par seconde chacun */
+      /* obélisques du Géomancien : frappent chaque seconde (deux fois plus vite pendant Faille), restent entre deux monstres */
+      if(S.obel&&S.obel.length){S.obel=S.obel.filter(x=>x.until>S.time);if(S.mon&&S.obel.length){const sp=S.buffs.filter(b=>b.k==="turret").reduce((a,b)=>a*b.v,1);S.obelAcc=(S.obelAcc||0)+dt*sp;
+        if(S.obelAcc>=1){S.obelAcc-=1;const v=S.obel.reduce((a,x)=>a+x.m,0)*st.hit;if(v>0)hitMon({v:Math.round(v),crit:false,r:0},"summon")}}}
       if(S.summ&&S.summ.length&&S.mon){S.summ=S.summ.filter(x=>x.until>S.time);S.summAcc=(S.summAcc||0)+dt;if(S.summAcc>=1){S.summAcc-=1;const v=S.summ.reduce((a,x)=>a+x.m,0)*st.hit;if(v>0)hitMon({v:Math.round(v),crit:false,r:0},"summon")}}
       if(S.mon){S.monT+=dt;const mA=2*(1+(S.mdot&&S.mdot.gelure?S.mdot.gelure.n*DOTS.gelure.slow:0));if(S.monT>=mA){S.monT-=mA;
         if(Math.random()<st.dodge){if(fx){floatNum("Esquive","heal hurt");FX.dodge()}}
-        else{const dmg=Math.max(1,Math.round(S.mon.atk*st.def*(arb("g1")?.9:1)*(.85+Math.random()*.3)));S.hp-=dmg;if(S.hp<=0&&arb("g7")&&ssMon!==S.mon){ssMon=S.mon;S.hp=1;log("Second souffle : vous tenez bon à 1 PV !","g")}if(fx){floatNum("-"+fmt(dmg),"hurt");FX.monAtk()}
+        else{const P2=p2(),dmg=Math.max(1,Math.round(S.mon.atk*st.def*(arb("g1")?.9:1)*(1-(P2.absorb||0))*(.85+Math.random()*.3)));S.hp-=dmg;if(S.hp<=0&&arb("g7")&&ssMon!==S.mon){ssMon=S.mon;S.hp=1;log("Second souffle : vous tenez bon à 1 PV !","g")}if(fx){floatNum("-"+fmt(dmg),"hurt");FX.monAtk()}
+          if(S.hp>0&&P2.reflect&&S.mon)hitMon({v:Math.max(1,Math.round(dmg*P2.reflect)),crit:false,r:0},"summon");   /* Gardien : Représailles */
           if(S.hp<=0){S.hp=0;S.ko=5;S.buffs=[];S.dots=[];inc("deaths");if(fx)FX.ko();if(S.mode!=="zone"){endMode(false,"K.O.")}else{log(`${MON[S.mon.id].name} vous a mis K.O. Essayez une zone plus facile ou améliorez votre équipement.`,"r");S.mon.hp=S.mon.max;if(S.opt.koRetreat&&S.zone>0){S.zone--;S.mon=null;drawZones();log(`Retour automatique : ${ZONES[S.zone].name}.`,"w")}}}}}}
       CLASSES[S.cls].spells.forEach((sp,i)=>{if(S.auto[sp.id]&&up("sp"+(i+1)))cast(sp,true)});
     }
@@ -70,7 +74,7 @@ function offline(rawSec){
   const lvl=Math.round((z.lvl[0]+Math.min(zoneTop(z),S.lvl+4))/2),ms=monsterStats(Math.max(z.lvl[0],lvl));
   const ef=z.mons.reduce((a,m)=>a+(1-monRes(m.el,st.el)/100),0)/z.mons.length,tk=ms.hp/(st.dps*ef+allyDps())+1.5,danger=ms.atk*st.def/2*tk>st.maxHp*1.5;
   const kills=danger?0:Math.floor(effSec/tk*.5);
-  if(kills>0){sum.kills=kills;sum.xp=Math.round(kills*ms.xp*st.xpM);sum.ecus=gainEcus(kills*ms.ecus*(1+(st.pros-1)/2));S.kills+=kills;
+  if(kills>0){sum.kills=kills;sum.xp=Math.round(kills*ms.xp*st.xpM);sum.ecus=gainEcus(kills*ms.ecus*(1+(st.pros-1)/2)*(CLASSES[S.cls].loot?1+CLASSES[S.cls].loot:1));S.kills+=kills;
     const dr=Math.floor(kills*.35*st.pros);z.mons.filter(m=>!m.extra).forEach((m,i)=>{const n=Math.floor(dr/3)+(i<dr%3?1:0);if(n>0){const got=addRes(m.drop[0],n);if(got)sum.res[m.drop[1]]=(sum.res[m.drop[1]]||0)+got}});
     const nm=z.mons.length;z.mons.forEach((m,i)=>{const n=Math.floor(kills/nm)+(i<kills%nm?1:0);if(n>0){qProg("kill",m.id,n);qProg("killEl",m.el,n)}});   /* les quêtes de chasse avancent aussi */
     fx=false;gainXp(sum.xp);fx=true}

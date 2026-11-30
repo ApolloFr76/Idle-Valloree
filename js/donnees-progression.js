@@ -11,9 +11,16 @@ const sellCfg=k=>(S.sellCfg&&S.sellCfg[k])||{},sellKeep=k=>Math.max(0,sellCfg(k)
 const AUTOS=[["autoClick",["auto1","auto2"],"Clic"],["autoFightBoss","bossauto","Boss"],["autoDungeon","dgauto","Donjon"],["autoTower","tourauto","Tour"],["autoZone","zoneauto","Monde"],["autoQuest","qauto","Quêtes"],["autoSellFull","vendeur","Vente"],["autoFortune","fortauto","Fortune"]];
 const autoOwned=a=>[].concat(a[1]).some(up);
 const allyCost=(i,l)=>Math.round(ALLIES[i][3]*Math.pow(1.1,l)*(CLASSES[S.cls]?.allyCost||1));
-const allyMult=()=>(up("allie1")?1.5:1)*(up("allie2")?1.5:1)*(up("allie3")?2:1)*arbAllyMult()*(CLASSES[S.cls]?.allyBonus||1)*(1+(typeof setAllyPct==="function"?setAllyPct():0)/100)*S.buffs.filter(b=>b.k==="ally").reduce((a,b)=>a*b.v,1);
+const allyMult=()=>(up("allie1")?1.5:1)*(up("allie2")?1.5:1)*(up("allie3")?2:1)*arbAllyMult()*(p2().ally||CLASSES[S.cls]?.allyBonus||1)*(1+(typeof setAllyPct==="function"?setAllyPct():0)/100)*S.buffs.filter(b=>b.k==="ally").reduce((a,b)=>a*b.v,1);
+/* Invocateur : ses esprits montent en puissance avec le niveau (spiritRamp = [force au niveau 1, niveau où ils sont à 100 %]) */
+const spiritF=()=>{const r=CLASSES[S.cls]&&CLASSES[S.cls].spiritRamp;return r?Math.min(1,r[0]+(1-r[0])*Math.max(0,(S.lvl||1)-1)/r[1]):1};
 /* Compagnons : dégâts ×2 tous les 25 niveaux, et ×3 aux multiples de 100 (100, 200, 300…) */
-const allyDpsOf=(i,l,m=allyMult())=>{if(l<=0)return 0;const p25=Math.floor(l/25),p100=Math.floor(l/100);return ALLIES[i][2]*.4*l*Math.pow(2,p25-p100)*Math.pow(3,p100)*m};
+/* Paliers des compagnons : ×2 tous les 25 niveaux et ×3 tous les 100 jusqu'au niveau ALLY_GROW.after,
+   puis des paliers plus doux (×p25 / ×p100) pour qu'ils restent un renfort et ne remplacent pas le héros en fin de partie */
+const ALLY_GROW={after:200,p25:1.1,p100:1.25};
+const allyDpsOf=(i,l,m=allyMult())=>{if(l<=0)return 0;const G=ALLY_GROW,a=Math.min(l,G.after),p25=Math.floor(a/25),p100=Math.floor(a/100);
+  const n25=Math.max(0,Math.floor(l/25)-Math.floor(G.after/25)),n100=Math.max(0,Math.floor(l/100)-Math.floor(G.after/100));
+  return ALLIES[i][2]*.4*l*Math.pow(2,p25-p100)*Math.pow(3,p100)*Math.pow(G.p25,n25-n100)*Math.pow(G.p100,n100)*m};
 const allyDps=()=>{const m=allyMult();return ALLIES.reduce((a,x,i)=>a+allyDpsOf(i,S.allies[x[0]]||0,m),0)};
 const clickMult=()=>(up("gants1")?2:1)*(up("gants2")?3:1);
 const comboMax=()=>up("rythme")?150:100;
@@ -22,6 +29,10 @@ const mx=(k,v)=>{if(v>(S.st[k]||0))S.st[k]=v};
 const sellMult=()=>(up("bourse")?1.25:1)*arbSellMult();
 const mkOf=k=>(S.mk&&S.mk[k])||1;
 const priceOf=k=>Math.max(1,Math.round(RES[k].price*sellMult()*(RES[k].kind==="k"?1:mkOf(k))));
+/* Runiste : somme des niveaux d'enchantement portés sur les 8 pièces de panoplie (0 à 80) */
+const runeE=()=>SLOTS.reduce((a,sl)=>{const u=S.equip&&S.equip[sl.id],i=u&&S.items.find(x=>x.u===u);return a+(i?Math.max(i.e||0,p2().runeMin||0):0)},0);
+/* bonus d'écus du Pillard sur les monstres : +30 % de classe et sort Racket (buff « ecus ») */
+const lootMult=()=>{const C=CLASSES[S.cls];return(C&&C.loot?1+C.loot:1)*S.buffs.filter(b=>b.k==="ecus").reduce((a,b)=>a*b.v,1)};
 function gainEcus(n){n=Math.round(n*(1+talV("t_avar")/100)*arbEcusMult()*(1+.01*achN()));S.ecus+=n;inc("ecus",n);return n}
 
 /* Renaissance Oméga */

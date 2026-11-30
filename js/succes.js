@@ -2,9 +2,40 @@
 /* ================= Succès et renaissance ================= */
 function checkAch(){let n=0;ACH.forEach(a=>{if(!S.ach[a.id]&&a.get()>=a.v){S.ach[a.id]=1;n++;log(`Succès débloqué : <b>${a.n}</b> (${a.txt}).`,"g");if(fx){toast(`Succès : ${a.n} · +1 % dégâts et écus`);FX.ach(a.n)}}});if(n)dirty=true}
 const clsCost=()=>5+5*(S.clsSwaps||0);
+/* Grille de choix de classe (écran de départ et Personnage › Classe) : portraits à gauche, fiche de la classe choisie à droite.
+   CLS_TAG : [façon de jouer, prise en main] ; CLS_NEW : classes marquées « Nouveau ». */
+const CLS_TAG={guerrier:["Mêlée","facile"],archer:["Distance","facile"],mage:["Sorts","facile"],gardien:["Défense","facile"],peste:["Poison","moyenne"],chrono:["Temps","moyenne"],
+  berserk:["Mêlée","moyenne"],invoc:["Compagnons","moyenne"],alchi:["Potions","moyenne"],lame:["Combo","avancée"],ombre:["Assassin","moyenne"],pillard:["Butin","facile"],runiste:["Enchantements","avancée"],geo:["Obélisques","avancée"]};
+const CLS_NEW=["alchi","lame","ombre","pillard","runiste","geo"];
+function clsBoard(sel,act,foot,cur){if(!CLASSES[sel])sel="guerrier";const C=CLASSES[sel],t=CLS_TAG[sel]||["",""];
+  const tiles=Object.entries(CLASSES).map(([k,c])=>{const g=CLS_TAG[k]||[""];
+    return`<button class="cpt${k===sel?" on":""}" data-a="${act}" data-k="${k}" aria-pressed="${k===sel}">${k===cur?'<span class="cpcur">Actuelle</span>':""}${CLS_NEW.includes(k)?'<span class="cpnew">Nouveau</span>':""}${heroSVG(k)}<b>${c.name}</b><span class="cptag"><i style="background:${c.col}"></i>${g[0]}</span></button>`}).join("");
+  return`<div class="cpick"><div class="cpgrid">${tiles}</div>
+  <div class="cpfiche" id="cpfiche"><div class="cphead"><div class="cpstage">${heroSVG(sel)}</div><div class="cpname"><h3>${C.name}</h3><div class="cpchips"><span class="cpchip dk">${t[0]}</span><span class="cpchip">Prise en main : ${t[1]}</span></div></div></div>
+  <p class="cpdesc">${C.desc}</p><div class="cpspells">${C.spells.map(s=>`<div><span class="cplv">niv. ${s.lvl}</span><span><b>${s.name}</b> : ${s.txt}</span></div>`).join("")}${p2Line(sel)}</div>
+  <div class="cpfoot">${foot}</div></div></div>`}
+/* Ligne du deuxième passif dans la fiche (actif dès le niveau P2_LVL). */
+function p2Line(k){const P=CLS_P2[k];if(!P)return"";const mine=S&&S.cls===k,on=mine&&S.lvl>=P2_LVL;
+  return`<div class="cpp2"><span class="cplv p2">niv. ${P2_LVL}</span><span><b>Passif · ${P.name}</b> : ${P.txt}${on?` <em>Actif${P.gold?` : +${goldDmg()} % en ce moment`:""}.</em>`:""}</span></div>`}
+/* Sur un écran étroit, la fiche passe au-dessus de la grille : on la remet en vue après un choix. */
+function clsFicheShow(){if(innerWidth>760)return;const f=document.getElementById("cpfiche");if(f)f.scrollIntoView({block:"start",behavior:"smooth"})}
+/* Règle du changement de classe (onglet Personnage › Classe) :
+   sans Oméga : gratuit et illimité avant le niveau 200 ; un seul changement gratuit entre 200 et 500 ;
+   sinon (après 500, gratuit déjà pris, ou après un Oméga) : 5 éclats, +5 à chaque changement ;
+   le code « Classe » donne un changement gratuit à n'importe quel niveau. */
+const CLS_FREE_LVL=200,CLS_ONCE_LVL=500;
+function clsRule(){const p=S.prest||0,L=S.lvl||1,tok=(S.clsToken||0)>0;
+  if(!p&&L<CLS_FREE_LVL)return{kind:"free",ok:true,txt:`Gratuit et illimité jusqu'au niveau ${CLS_FREE_LVL}.`};
+  if(!p&&L<CLS_ONCE_LVL&&!S.clsFree)return{kind:"once",ok:true,txt:`Un seul changement gratuit entre les niveaux ${CLS_FREE_LVL} et ${CLS_ONCE_LVL}.`};
+  if(tok)return{kind:"token",ok:true,txt:`Changement offert par le code « Classe » (${S.clsToken} restant${S.clsToken>1?"s":""}).`};
+  const c=clsCost();return{kind:"souls",ok:S.souls>=c,cost:c,txt:`Coût : ${c} éclats Oméga, +5 à chaque changement.`}}
+function swapCls(k){if(!CLASSES[k]||k===S.cls)return;const r=clsRule();if(!r.ok)return;
+  if(r.kind==="once")S.clsFree=1;else if(r.kind==="token")S.clsToken--;else if(r.kind==="souls"){S.souls-=r.cost;S.clsSwaps=(S.clsSwaps||0)+1}
+  S.cls=k;S.cds={};S.buffs=[];S.obel=[];S.summ=[];S.hp=Math.min(S.hp,stats().maxHp);
+  if(typeof drawHero==="function"){drawHero();drawSpells()}if(typeof mbSig!=="undefined")mbSig="";log(`Vous devenez ${CLASSES[k].name}.`,"g");toast(`Nouvelle classe : ${CLASSES[k].name}`)}
 function doPrestige(){
   const g=soulsGain();if(g<=0)return;const oldE=S.ecus||0,oldAl=S.allies||{},oldTw=S.tower||{best:0};
-  const keep={cls:S.cls,name:S.name,st:S.st,sess:S.sess,born:S.born,best:S.best,fdex:S.fdex,ach:S.ach,tower:{best:0,cur:1},souls:S.souls+g,soulsTotal:(S.soulsTotal||0)+g,prest:(S.prest||0)+1,arb:S.arb,unl:S.unl,tips:S.tips,tutoDone:S.tutoDone,pkN:S.pkN,kills:S.kills,uid:S.uid,log:[],tab:"prest",time:S.time,auto:S.auto,opt:S.opt,q:S.q,mk:S.mk,mkPrev:S.mkPrev,autoPot:S.autoPot,autoBuff:S.autoBuff||{},sellCfg:S.sellCfg||{},hist:S.hist||[],prof:S.prof,skins:S.skins||{},transmog:S.transmog||{}};
+  const keep={cls:S.cls,name:S.name,st:S.st,sess:S.sess,born:S.born,best:S.best,fdex:S.fdex,ach:S.ach,tower:{best:0,cur:1},souls:S.souls+g,soulsTotal:(S.soulsTotal||0)+g,prest:(S.prest||0)+1,arb:S.arb,unl:S.unl,tips:S.tips,tutoDone:S.tutoDone,pkN:S.pkN,kills:S.kills,uid:S.uid,log:[],tab:"prest",time:S.time,auto:S.auto,opt:S.opt,q:S.q,mk:S.mk,mkPrev:S.mkPrev,autoPot:S.autoPot,autoBuff:S.autoBuff||{},sellCfg:S.sellCfg||{},hist:S.hist||[],prof:S.prof,skins:S.skins||{},transmog:S.transmog||{},codesUsed:S.codesUsed||{},clsToken:S.clsToken||0};
   for(const k in keep)if(keep[k]===undefined)delete keep[k];
   S=Object.assign(fresh(),keep);S.ecus=arb("m8")?Math.floor(oldE*.01):0;
   /* arbre Oméga : départ rapide, vétéran, mémoire de la tour */

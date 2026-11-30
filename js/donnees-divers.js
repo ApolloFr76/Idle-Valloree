@@ -5,14 +5,14 @@ const RAR=[{n:"Commun",c:"#5a4a3a",m:1},{n:"Rare",c:"#1f6fb8",m:1.15},{n:"Épiqu
 const FORGE_W=[[90,10,0,0],[80,17,3,0],[70,24,6,0],[55,32,11,2],[40,37,18,5],[25,38,27,10],[10,32,38,20]],FORGE_SKIP=[75,20,5,0],FORGE_FAST=[0,70,25,5];
 const rarOf=i=>RAR[(i&&i.r)||0];
 /* Bonus secondaires des caractéristiques : un palier tous les 5 points (équipement compris).
-   Sagesse, Agilité et Terre suivent une courbe à rendement décroissant asymptotique vers 90 % :
+   Sagesse, Agilité et Terre suivent une courbe à rendement décroissant asymptotique vers 90 % (Feu : même courbe, vers +500 % de dégâts critiques) :
    les premiers points donnent le plus (+1 % par palier au départ), 60 % reste long (8 000 points), et 90 % n'est jamais dépassé. */
 const SEC_STEP=5,SEC_ASYMP=90;
-const secPct=n=>n<=0?0:SEC_ASYMP*(1-Math.pow(1+n/20,-.25));
+const secPct=(n,max=SEC_ASYMP)=>n<=0?0:max*(1-Math.pow(1+n/20,-.25));
 const fmtPct=x=>x.toFixed(1).replace(/\.0$/,"").replace(".",",");
 const SEC={vit:{f:n=>`+${n} % de PV max`},sagesse:{asymp:1,f:n=>`-${fmtPct(n)} % de recharge des sorts`},agi:{asymp:1,f:n=>`${fmtPct(n)} % de chance d'attaquer deux fois`},
-  feu:{f:n=>`+${2*n} % de dégâts critiques`},eau:{f:n=>`+${2*n} Prospection`},terre:{asymp:1,f:n=>`-${fmtPct(n)} % de dégâts subis`},air:{f:n=>`+${(n/2).toString().replace(".",",")} % de critique`}};
-const secN=(k,v)=>{const n=Math.floor(Math.max(0,v||0)/SEC_STEP);return SEC[k]&&SEC[k].asymp?secPct(n):n};
+  feu:{asymp:1,max:500,f:n=>`+${fmtPct(n)} % de dégâts critiques`},   /* rendement décroissant vers +500 % (auparavant +2 % par palier, sans limite) */eau:{f:n=>`+${2*n} Prospection`},terre:{asymp:1,cap:25,f:n=>`-${fmtPct(n)} % de dégâts subis`},air:{f:n=>`+${(n/2).toString().replace(".",",")} % de critique`}};
+const secN=(k,v)=>{const n=Math.floor(Math.max(0,v||0)/SEC_STEP);return SEC[k]&&SEC[k].asymp?Math.min(SEC[k].cap||Infinity,secPct(n,SEC[k].max)):n};   /* cap : plafond net (Terre : 25 % de dégâts subis en moins au plus) */
 const secTxt=(k,v)=>SEC[k]?SEC[k].f(secN(k,v)):"";
 /* Événements et météo */
 const EVENTS=[
@@ -170,17 +170,25 @@ const pxNeed=l=>{const t=profTierAt(l),target=PROF_TIME_TARGET[Math.min(PROF_TIM
    Les codes ne sont PAS écrits ici : chaque clé est l'empreinte (codeHash) du code, pour qu'on ne puisse pas les lire dans le code source.
    Ajouter un code : ouvrir le jeu, console du navigateur (F12), taper codeHash("MONCODE") et copier le résultat comme clé :
    "résultat":{txt:"ce que fait le code", once:true si utilisable une seule fois, go:()=>{ ... }}
-   once:true = une seule fois par vie (le compteur repart à zéro à chaque Oméga). Majuscules, espaces et tirets ne comptent pas. go() peut renvoyer un texte affiché au joueur. La liste en clair est dans CLAUDE.md (local). */
+   once:true = une seule fois par vie (le compteur repart à zéro à chaque Oméga).
+   forever:true = une seule fois pour de bon, par compte ET par navigateur : noté dans la sauvegarde (S.codesUsed, gardé à l'Oméga,
+   donc aussi sur le compte en ligne) et à part dans le navigateur (CODES_KEY), donc il ne revient ni après un Oméga ni après une nouvelle partie. Majuscules, espaces et tirets ne comptent pas. go() peut renvoyer un texte affiché au joueur. La liste en clair est dans CLAUDE.md (local). */
 const codeHash=s=>{s="vallore:"+String(s||"").toUpperCase().replace(/[\s-]+/g,"");let h1=0xdeadbeef,h2=0x41c6ce57;for(let i=0;i<s.length;i++){const c=s.charCodeAt(i);h1=Math.imul(h1^c,2654435761);h2=Math.imul(h2^c,1597334677)}
   h1=Math.imul(h1^(h1>>>16),2246822507)^Math.imul(h2^(h2>>>13),3266489909);h2=Math.imul(h2^(h2>>>16),2246822507)^Math.imul(h1^(h1>>>13),3266489909);return(h2>>>0).toString(36)+(h1>>>0).toString(36)};
 
 const CODES={
   /* code de bienvenue : 1 potion de sagesse (XP) + 1 potion de fortune (prospection) */
-  "mtgscjd4hf15":{once:true,txt:"1 Potion de sagesse et 1 Potion de fortune",go:()=>{S.res.p_sagesse=(S.res.p_sagesse||0)+1;S.res.p_fortune=(S.res.p_fortune||0)+1;if(typeof drawPots==="function"){potSig="";drawPots()}}},
+  "mtgscjd4hf15":{forever:true,txt:"1 Potion de sagesse et 1 Potion de fortune",go:()=>{S.res.p_sagesse=(S.res.p_sagesse||0)+1;S.res.p_fortune=(S.res.p_fortune||0)+1;if(typeof drawPots==="function"){potSig="";drawPots()}}},
+  /* code « Classe » : un changement de classe gratuit, à n'importe quel niveau (onglet Personnage › Classe) */
+  "4za2w5h6w6ig":{forever:true,txt:"1 changement de classe gratuit (onglet Personnage › Classe)",go:()=>{S.clsToken=(S.clsToken||0)+1}},
 };
+const CODES_KEY="vallore-codes-v1";
+const codesLocal=()=>{try{const o=JSON.parse(localStorage.getItem(CODES_KEY)||"{}");return o&&typeof o==="object"?o:{}}catch(e){return{}}};
 /* Résultat d'un code : bulle + message sous le champ (Options > Sauvegarde), plus visible que la bulle seule. */
 let codeRes=null;
 function codeMsg(t,ok){toast(t,1);codeRes={t,ok:!!ok,at:Date.now()};const m=$("codeMsg");if(m){m.textContent=t;m.className="codemsg "+(ok?"ok":"ko");m.hidden=false}}
 function useCode(raw){if(!String(raw||"").trim())return;const k=codeHash(raw),c=CODES[k];
-  if(!c){codeMsg("Code inconnu.");return}S.codes=S.codes||{};if(c.once&&S.codes[k]){codeMsg("Code déjà utilisé : il sera de nouveau disponible après votre prochaine renaissance Oméga.");return}
-  const r=c.go();S.codes[k]=(S.codes[k]||0)+1;log(`Code cadeau : ${r||c.txt}.`,"g");codeMsg(`Code cadeau : ${r||c.txt}`,1);dirty=true;save()}
+  if(!c){codeMsg("Code inconnu.");return}S.codes=S.codes||{};S.codesUsed=S.codesUsed||{};
+  if(c.forever&&(S.codesUsed[k]||codesLocal()[k])){codeMsg("Code déjà utilisé : il ne peut servir qu'une seule fois par compte et par navigateur.");return}
+  if(c.once&&S.codes[k]){codeMsg("Code déjà utilisé : il sera de nouveau disponible après votre prochaine renaissance Oméga.");return}
+  const r=c.go();S.codes[k]=(S.codes[k]||0)+1;if(c.forever){S.codesUsed[k]=1;try{const o=codesLocal();o[k]=1;localStorage.setItem(CODES_KEY,JSON.stringify(o))}catch(e){}}log(`Code cadeau : ${r||c.txt}.`,"g");codeMsg(`Code cadeau : ${r||c.txt}`,1);dirty=true;save()}

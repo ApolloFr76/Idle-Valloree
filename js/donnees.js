@@ -9,39 +9,69 @@ const CLASSES = {
     spells:[{id:"g1",name:"Coup puissant",lvl:1,cd:6,txt:"Frappe à 300 %",fx:[{t:"hit",m:3}]},
             {id:"g2",name:"Cri de guerre",lvl:10,cd:20,txt:"Dégâts ×1,6 pendant 10 s",fx:[{t:"buff",k:"dmg",v:1.6,d:10}]},
             {id:"g3",name:"Tourbillon",lvl:25,cd:30,txt:"Frappe à 700 %",fx:[{t:"hit",m:7}]}]},
-  archer:{name:"Archer",col:"#8fd6b4",desc:"Tire vite, esquive et place des critiques.",base:{agi:30},critMult:2,def:1,regen:.01,hpMult:1,dodgeMult:1.5,dmgMult:1,spellMult:1,cdMult:1,
+  archer:{name:"Archer",col:"#8fd6b4",desc:"Tire vite, esquive et place des critiques. Œil exercé : jusqu'à +50 % de dégâts en prenant des niveaux (plein effet au niveau 1001).",base:{agi:30},critMult:2,def:1,regen:.01,hpMult:1,dodgeMult:1.5,dmgMult:1,lateDmg:[.5,1000],spellMult:1,cdMult:1,
     spells:[{id:"a1",name:"Tir précis",lvl:1,cd:4,txt:"Frappe à 200 %",fx:[{t:"hit",m:2}]},
             {id:"a2",name:"Tir rapide",lvl:10,cd:16,txt:"Vitesse ×2 pendant 8 s",fx:[{t:"buff",k:"spd",v:2,d:8}]},
             {id:"a3",name:"Œil de lynx",lvl:25,cd:40,txt:"+50 % critique pendant 8 s",fx:[{t:"buff",k:"crit",v:50,d:8}]}]},
-  mage:{name:"Mage",col:"#a99ee0",desc:"Sorts 40 % plus forts et 20 % plus rapides à recharger.",base:{sagesse:10},critMult:1.8,def:1,regen:.01,hpMult:.95,dodgeMult:1,dmgMult:1,spellMult:1.4,cdMult:.8,
+  mage:{name:"Mage",col:"#a99ee0",desc:"Sorts 15 % plus forts et 20 % plus rapides à recharger.",base:{sagesse:10},critMult:1.8,def:.85,regen:.01,hpMult:.95,dodgeMult:1,dmgMult:1,spellMult:1.15,cdMult:.8,
     spells:[{id:"s1",name:"Projectile",lvl:1,cd:5,txt:"Frappe à 250 %",fx:[{t:"hit",m:2.5}]},
             {id:"s2",name:"Malédiction",lvl:10,cd:15,txt:"80 %/s pendant 6 s",fx:[{t:"dot",m:.8,d:6}]},
             {id:"s3",name:"Déferlement",lvl:25,cd:35,txt:"Frappe à 800 %",fx:[{t:"hit",m:8}]}]},
-  gardien:{name:"Gardien",col:"#6bb8e8",desc:"Se soigne et résiste à tout.",base:{vit:30},critMult:1.8,def:.8,regen:.03,hpMult:1.1,dodgeMult:1,dmgMult:.95,spellMult:1,cdMult:1,
+  gardien:{name:"Gardien",col:"#6bb8e8",desc:"Se soigne et résiste à tout. Bastion : plus il a de PV max, plus il frappe fort. Jeune rempart : +30 % de dégâts au début, qui s'efface jusqu'au niveau 1000.",base:{vit:30},critMult:1.8,def:1,regen:.03,hpMult:.9,earlyDmg:[.3,1000],dodgeMult:1,dmgMult:1.15,bastion:.42,spellMult:1,cdMult:1,
     spells:[{id:"d1",name:"Coup de bouclier",lvl:1,cd:6,txt:"Frappe à 220 %",fx:[{t:"hit",m:2.2}]},
             {id:"d2",name:"Soin",lvl:10,cd:18,txt:"Rend 40 % des PV",fx:[{t:"heal",p:.4}]},
             {id:"d3",name:"Rempart",lvl:25,cd:30,txt:"Dégâts subis ÷2 10 s, soigne 15 %",fx:[{t:"buff",k:"def",v:.5,d:10},{t:"heal",p:.15}]}]},
 };
 /* Druide (clé « peste » gardée pour les sauvegardes) : chaque attaque empoisonne. Ses dégâts directs sont faibles, ses dégâts sur la durée (DoT) ×1,6. */
-CLASSES.peste={name:"Druide",col:"#4f7a4a",desc:"Empoisonne à chaque coup : faibles coups directs, énormes dégâts sur la durée.",base:{sagesse:10,poison:20},critMult:1.6,def:.95,regen:.012,hpMult:1,dodgeMult:1,dmgMult:.75,spellMult:1,cdMult:1,dotMult:1.6,autoDot:"poison",
+CLASSES.peste={name:"Druide",col:"#4f7a4a",desc:"Empoisonne à chaque coup : faibles coups directs, énormes dégâts sur la durée.",base:{sagesse:10,poison:20},critMult:1.6,def:.95,regen:.012,hpMult:1,dodgeMult:1,dmgMult:.9,spellMult:1,cdMult:1,dotMult:2.16,autoDot:"poison",
   spells:[{id:"p1",name:"Fiole toxique",lvl:1,cd:6,txt:"Frappe à 120 % et ajoute 3 charges de poison",fx:[{t:"hit",m:1.2},{t:"dot",k:"poison",n:3}]},
           {id:"p2",name:"Miasme",lvl:10,cd:18,txt:"Dégâts sur la durée ×2 pendant 8 s",fx:[{t:"buff",k:"dot",v:2,d:8}]},
           {id:"p3",name:"Purge",lvl:25,cd:30,txt:"Fait exploser toutes les charges (poison, brûlure, gelure, saignement) d'un coup",fx:[{t:"purge",m:1.5}]}]};
 /* Chronomancien : recharges −30 %, chaque coup pose de la Gelure, sorts autour du temps */
-CLASSES.chrono={name:"Chronomancien",col:"#3a5aa8",desc:"Maître du temps : sorts 30 % plus rapides à recharger, chaque coup pose de la Gelure.",base:{sagesse:20,gelure:20},critMult:1.7,def:1,regen:.012,hpMult:.95,dodgeMult:1,dmgMult:.95,spellMult:1.2,cdMult:.7,autoDot:"gelure",
+CLASSES.chrono={name:"Chronomancien",col:"#3a5aa8",desc:"Maître du temps : sorts 30 % plus rapides à recharger, chaque coup pose de la Gelure.",base:{sagesse:20,gelure:20},critMult:1.7,def:.85,regen:.012,hpMult:.95,dodgeMult:1,dmgMult:.95,spellMult:.9,cdMult:.7,autoDot:"gelure",
   spells:[{id:"c1",name:"Faille",lvl:1,cd:5,txt:"Frappe à 200 % et ajoute 3 charges de gelure",fx:[{t:"hit",m:2},{t:"dot",k:"gelure",n:3}]},
           {id:"c2",name:"Accélération",lvl:10,cd:20,txt:"Vitesse ×2 et recharges ÷2 pendant 8 s",fx:[{t:"buff",k:"spd",v:2,d:8},{t:"buff",k:"cdr",v:.5,d:8}]},
-          {id:"c3",name:"Écho",lvl:25,cd:30,txt:"Rejoue d'un coup tous les dégâts infligés pendant les 5 dernières secondes",fx:[{t:"echo",s:5}]}]};
+          {id:"c3",name:"Écho",lvl:25,cd:30,txt:"Rejoue d'un coup tous les dégâts infligés pendant les 3 dernières secondes",fx:[{t:"echo",s:3}]}]};
 /* Berserker : plus il perd de PV, plus il frappe fort (jusqu'à ×3), se soigne en frappant, pose du saignement */
 CLASSES.berserk={name:"Berserker",col:"#a8442a",desc:"Plus il est blessé, plus il frappe fort (jusqu'à ×3). Se soigne à chaque coup et fait saigner.",base:{vit:25,saignement:60},critMult:1.8,def:1.05,regen:.008,hpMult:1.25,dodgeMult:.8,dmgMult:1.05,spellMult:1,cdMult:1,rage:2,leech:.015,
   spells:[{id:"b1",name:"Entaille",lvl:1,cd:5,txt:"Frappe à 250 % et ajoute 2 charges de saignement",fx:[{t:"hit",m:2.5},{t:"dot",k:"saignement",n:2}]},
           {id:"b2",name:"Rage",lvl:10,cd:20,txt:"Dégâts ×2 mais dégâts subis ×1,5 pendant 10 s",fx:[{t:"buff",k:"dmg",v:2,d:10},{t:"buff",k:"def",v:1.5,d:10}]},
           {id:"b3",name:"Massacre",lvl:25,cd:30,txt:"6 coups à 150 % en 2 secondes",fx:[{t:"multi",n:6,m:1.5,gap:330}]}]};
-/* Invocateur : coups faibles, compagnons +50 % et 20 % moins chers, invoque des esprits temporaires */
-CLASSES.invoc={name:"Invocateur",col:"#8a4ac8",desc:"Classe des compagnons : ils font +50 % de dégâts et coûtent 20 % moins cher. Invoque des esprits.",base:{sagesse:15},critMult:1.6,def:1,regen:.012,hpMult:.95,dodgeMult:1,dmgMult:.7,spellMult:1,cdMult:1,allyBonus:1.5,allyCost:.8,
-  spells:[{id:"i1",name:"Esprit lié",lvl:1,cd:8,txt:"Invoque un esprit qui frappe à 300 %/s pendant 8 s",fx:[{t:"summon",n:1,m:3,d:8}]},
-          {id:"i2",name:"Pacte",lvl:10,cd:20,txt:"Compagnons ×2 pendant 10 s",fx:[{t:"buff",k:"ally",v:2,d:10}]},
-          {id:"i3",name:"Armée spectrale",lvl:25,cd:35,txt:"Invoque 5 esprits (300 %/s chacun) pendant 12 s",fx:[{t:"summon",n:5,m:3,d:12}]}]};
+/* Invocateur : compagnons +35 % et 20 % moins chers, invoque des esprits qui se renforcent avec le niveau */
+CLASSES.invoc={name:"Invocateur",col:"#8a4ac8",desc:"Classe des compagnons : ils font +35 % de dégâts et coûtent 20 % moins cher. Invoque des esprits qui se renforcent avec le niveau.",base:{sagesse:15},critMult:1.6,def:1,regen:.012,hpMult:.95,dodgeMult:1,dmgMult:1,spellMult:1,cdMult:1,allyBonus:1.35,allyCost:.8,spiritRamp:[.5,600],
+  spells:[{id:"i1",name:"Esprit lié",lvl:1,cd:8,txt:"Invoque 2 esprits qui frappent à 400 %/s pendant 8 s",fx:[{t:"summon",n:2,m:4,d:8}]},
+          {id:"i2",name:"Pacte",lvl:10,cd:20,txt:"Compagnons ×1,5 pendant 10 s",fx:[{t:"buff",k:"ally",v:1.5,d:10}]},
+          {id:"i3",name:"Armée spectrale",lvl:25,cd:35,txt:"Invoque 5 esprits (400 %/s chacun) pendant 15 s",fx:[{t:"summon",n:5,m:4,d:15}]}]};
+/* Alchimiste : maître des potions (élixirs ×2 de durée, soins +50 %), chaque coup pose de la Brûlure, ses fioles alimentent le Grand œuvre */
+CLASSES.alchi={name:"Alchimiste",col:"#e0823a",desc:"Maître des potions : ses élixirs durent deux fois plus longtemps et ses potions de soin rendent 50 % de plus. Chaque coup pose de la Brûlure.",base:{sagesse:10,brulure:20},critMult:1.7,def:1,regen:.012,hpMult:1,dodgeMult:1,dmgMult:1.05,spellMult:1,cdMult:1,dotMult:2,autoDot:"brulure",potBoost:{d:2,heal:1.5},
+  spells:[{id:"al1",name:"Fiole incendiaire",lvl:1,cd:6,txt:"Frappe à 200 % et ajoute 3 charges de brûlure",fx:[{t:"hit",m:2},{t:"dot",k:"brulure",n:3}]},
+          {id:"al2",name:"Distillation",lvl:10,cd:40,txt:"Boit gratuitement un de vos élixirs qui n'est pas encore actif (sans le consommer) ; sinon rend 25 % des PV",fx:[{t:"brew",p:.25}]},
+          {id:"al3",name:"Grand œuvre",lvl:25,cd:30,txt:"Fait exploser d'un coup toutes les charges du monstre (brûlure, poison, gelure, saignement), à 200 %",fx:[{t:"purge",m:2}]}]};
+/* Lame-danseuse : ses dégâts montent avec le combo (+0,5 % par point, +0,8 % avec son passif), elle esquive mieux et fait saigner */
+CLASSES.lame={name:"Lame-danseuse",col:"#c84a8a",desc:"Danse avec deux lames : chaque point de combo lui donne +0,5 % de dégâts. Elle esquive mieux et ses coups font saigner. Faite pour les joueurs qui cliquent.",base:{agi:30,saignement:20},critMult:1.8,def:1,regen:.01,hpMult:.95,dodgeMult:1.3,dmgMult:1,spellMult:1,cdMult:1,comboDmg:.005,
+  spells:[{id:"la1",name:"Pas de lame",lvl:1,cd:6,txt:"3 coups rapides à 100 % qui ajoutent 6 points de combo (jusqu'à 80 ; au-delà, il faut cliquer)",fx:[{t:"multi",n:3,m:1,gap:200},{t:"combo",n:6,cap:80}]},
+          {id:"la2",name:"Tempo",lvl:10,cd:25,txt:"Le combo ne retombe pas pendant 10 s",fx:[{t:"tempo",d:10}]},
+          {id:"la3",name:"Final",lvl:25,cd:30,txt:"Frappe à 100 % + 10 % par point de combo, puis remet le combo à zéro",fx:[{t:"final",m:1,per:.1}]}]};
+/* Ombre : premier coup toujours critique, dégâts ×3 sur les monstres sous 25 % de leurs PV, empoisonne */
+CLASSES.ombre={name:"Ombre",col:"#5a4a7a",desc:"Assassin furtif : son premier coup sur chaque monstre est toujours critique et elle fait ×3 dégâts aux monstres sous 25 % de leurs PV. Elle esquive bien et ses coups empoisonnent.",base:{agi:20,poison:20},critMult:2,def:1,regen:.01,hpMult:.9,dodgeMult:1.4,dmgMult:1.15,spellMult:1,cdMult:1,execute:[.25,3],firstCrit:1,
+  spells:[{id:"om1",name:"Embuscade",lvl:1,cd:6,txt:"Frappe à 300 % (×3 sur un monstre sous 25 % de ses PV)",fx:[{t:"hit",m:3}]},
+          {id:"om2",name:"Voile",lvl:10,cd:24,txt:"Esquive tous les coups et +50 % de critique pendant 6 s",fx:[{t:"buff",k:"crit",v:50,d:6},{t:"buff",k:"dodge",v:1,d:6}]},
+          {id:"om3",name:"Marque",lvl:25,cd:30,txt:"Marque le monstre : +40 % de dégâts pendant 10 s",fx:[{t:"buff",k:"dmg",v:1.4,d:10}]}]};
+/* Pillard : +30 % d'écus sur les monstres, de la Prospection (+10, plus un trophée de Prospection du même monde + 15 % avec sa panoplie), sorts qui rapportent de l'or */
+CLASSES.pillard={name:"Pillard",col:"#c8a03a",desc:"Brigand âpre au gain : +30 % d'écus sur chaque monstre vaincu et un peu de Prospection (+10). Ses sorts lui rapportent encore plus d'or ; en échange, ses dégâts sont un peu plus faibles.",base:{puissance:10,prospection:10},critMult:1.8,def:.95,regen:.012,hpMult:1.05,dodgeMult:1,dmgMult:1.75,spellMult:1,cdMult:1,loot:.3,
+  spells:[{id:"pi1",name:"Coup de bourse",lvl:1,cd:5,txt:"Frappe à 200 % et vole l'équivalent de 3 s de butin en écus",fx:[{t:"hit",m:2},{t:"loot",s:3}]},
+          {id:"pi2",name:"Racket",lvl:10,cd:40,txt:"Écus des monstres ×1,5 pendant 20 s",fx:[{t:"buff",k:"ecus",v:1.5,d:20}]},
+          {id:"pi3",name:"Grand casse",lvl:25,cd:60,txt:"Frappe à 300 % ; le prochain monstre vaincu rapporte ×5 écus",fx:[{t:"hit",m:3},{t:"heist",m:5}]}]};
+/* Runiste : +0,75 % de dégâts par niveau d'enchantement porté sur ses 8 pièces (jusqu'à +60 % à +10 partout), pose de la Gelure */
+CLASSES.runiste={name:"Runiste",col:"#4a9ac8",desc:"Graveur de runes : chaque niveau d'enchantement de son équipement lui donne +0,75 % de dégâts (jusqu'à +60 % quand tout est à +10). Chaque coup pose de la Gelure.",base:{sagesse:15,gelure:20},critMult:1.7,def:.85,regen:.012,hpMult:1,dodgeMult:1,dmgMult:1.8,spellMult:1,cdMult:1,runeK:.0075,autoDot:"gelure",
+  spells:[{id:"ru1",name:"Rune de choc",lvl:1,cd:5,txt:"Frappe à 250 %",fx:[{t:"hit",m:2.5}]},
+          {id:"ru2",name:"Surcharge",lvl:10,cd:25,txt:"Double le bonus des enchantements pendant 8 s",fx:[{t:"buff",k:"rune",v:2,d:8}]},
+          {id:"ru3",name:"Sceau",lvl:25,cd:30,txt:"Grave un sceau qui explose au bout de 3 s, à 600 %",fx:[{t:"seal",m:6,d:3}]}]};
+/* Géomancien : pose des obélisques (3 au plus, 60 s) qui frappent seuls et restent quand le monstre change ; fait saigner */
+CLASSES.geo={name:"Géomancien",col:"#8a7a4a",desc:"Maître de la pierre : il dresse jusqu'à 3 obélisques qui frappent seuls à 230 %/s chacun et restent en place quand le monstre change. Solide, ses éclats de pierre font saigner.",base:{vit:20,saignement:20},critMult:1.7,def:.95,regen:.012,hpMult:1.1,dodgeMult:.9,dmgMult:1.15,spellMult:1,cdMult:1,
+  spells:[{id:"ge1",name:"Obélisque",lvl:1,cd:8,txt:"Dresse un obélisque qui frappe à 230 %/s pendant 60 s (3 au plus ; le plus ancien s'effondre)",fx:[{t:"obel",m:2.3,d:60,max:3}]},
+          {id:"ge2",name:"Séisme",lvl:10,cd:25,txt:"Chaque obélisque frappe d'un coup à 400 % (200 % s'il n'y en a aucun)",fx:[{t:"quake",m:4}]},
+          {id:"ge3",name:"Faille",lvl:25,cd:30,txt:"Les obélisques frappent deux fois plus vite pendant 10 s",fx:[{t:"buff",k:"turret",v:2,d:10}]}]};
 /* ---------- Dégâts sur la durée (DoT) : un par élément ----------
    Chaque charge fait des dégâts chaque seconde. La stat du même nom (sur l'équipement de l'élément) donne une chance
    d'en poser à chaque coup et augmente leurs dégâts. max = charges max, k = force d'une charge, d = durée (s). */
@@ -141,3 +171,28 @@ const SLOTS=[
 ];
 const STAT_LBL={feu:"Feu",eau:"Eau",terre:"Terre",air:"Air",vit:"Vitalité",puissance:"Puissance (tous éléments)",agi:"Agilité",sagesse:"Sagesse",crit:"% Critique",poison:"Poison",brulure:"Brûlure",gelure:"Gelure",saignement:"Saignement",prospection:"Prospection",dmg:"Dégâts",pctXp:"% d'XP",pctEcus:"% d'écus",pctDmg:"% de dégâts",pctSpd:"% de vitesse d'attaque",pctSpell:"% de dégâts des sorts",pctDot:"% de dégâts sur la durée",pctAlly:"% de dégâts des compagnons",pctCdr:"% de recharge des sorts",pctDef:"% de dégâts subis en moins",pctLeech:"% de vol de vie",pctHp:"% de PV max"};
 const ALLOC=["vit","sagesse","agi","feu","eau","terre","air"];
+/* Deuxième passif de classe : actif à partir du niveau P2_LVL (perdu au passage Oméga, retrouvé au niveau 200).
+   Champs : dmg (×dégâts), hp (×PV max), dbl (chance de deuxième coup), absorb (part des dégâts subis absorbée), reflect (part renvoyée au monstre),
+   dot (×dégâts sur la durée), cd (×recharges), leech (vol de vie), ally (remplace allyBonus), combo (remplace comboDmg), exec (remplace execute),
+   gold (bonus selon les écus portés, voir goldDmg), runeMin (enchantement minimum compté par pièce pour runeE). */
+const P2_LVL=200,GOLD_DMG_MAX=50;
+const CLS_P2={
+  guerrier:{name:"Vétéran",txt:"+10 % de dégâts et +10 % de PV max.",dmg:1.1,hp:1.1},
+  archer:{name:"Flèche double",txt:"+25 % de chances de tirer une deuxième flèche à chaque attaque (100 % au plus).",dbl:.25},
+  mage:{name:"Bouclier de mana",txt:"10 % des dégâts subis sont absorbés.",absorb:.1},
+  gardien:{name:"Représailles",txt:"Renvoie au monstre 10 % des dégâts subis, et +5 % de dégâts.",reflect:.1,dmg:1.05},
+  peste:{name:"Terre fertile",txt:"+15 % de dégâts sur la durée.",dot:1.15},
+  chrono:{name:"Boucle temporelle",txt:"Recharges des sorts −10 %.",cd:.9},
+  berserk:{name:"Soif de sang",txt:"+1 % de vol de vie.",leech:.01},
+  invoc:{name:"Lien d'âme",txt:"Les compagnons font +50 % de dégâts (au lieu de +35 %) et vos propres dégâts augmentent de 40 %.",ally:1.5,dmg:1.4},
+  alchi:{name:"Catalyseur",txt:"+10 % de dégâts sur la durée.",dot:1.1},
+  lame:{name:"Danse sans fin",txt:"Chaque point de combo donne +0,8 % de dégâts (au lieu de +0,5 %).",combo:.008},
+  ombre:{name:"Coup de grâce",txt:"+15 % de dégâts. L'exécution se déclenche sous 40 % des PV du monstre (au lieu de 25 %) et fait ×5 (au lieu de ×3).",dmg:1.15,exec:[.4,5]},
+  pillard:{name:"Bourse pleine",txt:`+5 % de dégâts par palier d'écus sur vous : +10 % dès 1 k, +15 % dès 1 M, +20 % dès 1 B, +25 % dès 1 T, +30 % dès 1 qu… jusqu'à +${GOLD_DMG_MAX} %.`,gold:1},
+  runiste:{name:"Runes dormantes",txt:"Pour le bonus de runes, chaque pièce équipée compte comme enchantée à +3 au moins.",runeMin:3},
+  geo:{name:"Cœur de pierre",txt:"+50 % de dégâts.",dmg:1.5}};
+const p2=()=>(S&&S.lvl>=P2_LVL&&CLS_P2[S.cls])||{};
+/* Pillard : +5 % par palier d'affichage (k, M, B, T…) des écus portés, plafonné. */
+const goldDmg=()=>{const e=S.ecus||0;return e<1e3?0:Math.min(GOLD_DMG_MAX,5*(Math.floor(Math.log10(e)/3)+1))};
+const comboK=()=>p2().combo||CLASSES[S.cls].comboDmg||0;
+const clsExec=()=>p2().exec||CLASSES[S.cls].execute||null;

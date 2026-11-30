@@ -3,9 +3,8 @@
 let pick="guerrier";
 function showCreate(){
   const o=$("ov");o.hidden=false;
-  o.innerHTML=`<div class="ovc"><div><h2>Les Terres de Vallorée</h2><p class="muted">Choisissez votre classe. Votre élément (Feu, Eau, Terre, Air) dépendra des points que vous y investirez.</p></div>
-  <div class="classes">${Object.entries(CLASSES).map(([k,c])=>`<button class="cls${k===pick?" on":""}" data-a="pick" data-k="${k}">${heroSVG(k)}<h3>${c.name}</h3><span class="small muted">${c.desc}</span><ul>${c.spells.map(s=>`<li>${s.name} (niv. ${s.lvl}) : ${s.txt}</li>`).join("")}</ul></button>`).join("")}</div>
-  <div class="row"><input type="text" id="heroName" maxlength="20" value="${esc(S.name||"Aventurier")}" aria-label="Nom du personnage"><button class="btn pri" data-a="start" style="padding:9px 16px;font-size:14px">Commencer l'aventure</button></div></div>`;
+  o.innerHTML=`<div class="ovc cpov"><div><h2>Les Terres de Vallorée</h2><p class="muted">Choisissez votre classe parmi les ${Object.keys(CLASSES).length}. Vous pourrez en changer gratuitement jusqu'au niveau ${CLS_FREE_LVL}. Votre élément (Feu, Eau, Terre, Air) dépendra des points que vous y investirez.</p></div>
+  ${clsBoard(pick,"pick",`<label for="heroName" class="small">Nom du héros</label><div class="cpgo"><input type="text" id="heroName" maxlength="20" value="${esc(S.name||"Aventurier")}"><button class="btn pri" data-a="start">Commencer l'aventure</button></div>`)}</div>`;
 }
 /* Lignes en plus du résumé d'absence : niveaux, métiers, quêtes, ventes automatiques. */
 function offExtra(s){const L=[];if(s.lvl&&s.lvl[1]>s.lvl[0])L.push(`Niveau <b class="num">${s.lvl[0]}</b> → <b class="num">${s.lvl[1]}</b>`);

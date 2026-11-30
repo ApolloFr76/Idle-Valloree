@@ -10,7 +10,7 @@
     staff:{arm:[90,120,150,130,60,10,-10,0,40,80],dx:[0,-1,-1,-1,0,1,2,1,0,0],dy:[0,0,1,1,0,0,0,0,0,0],w:[-95,-110,-125,-115,-70,-30,-15,-25,-60,-90]},
     cast:{arm:[90,50,10,-30,-60,-80,-88,-90,-90,-90],dx:[0,0,0,0,0,0,0,0,0,0],dy:[0,0,1,0,-1,-1,-1,-1,-1,-1],w:[-90,-70,-60,-75,-85,-90,-90,-90,-90,-90],left:1}};
   /* animation d'attaque propre à chaque classe */
-  const ATK={guerrier:"atk",gardien:"bash",archer:"shoot",mage:"staff",peste:"staff",chrono:"staff",invoc:"staff",berserk:"atk"};
+  const ATK={guerrier:"atk",gardien:"bash",archer:"shoot",mage:"staff",peste:"staff",chrono:"staff",invoc:"staff",berserk:"atk",alchi:"staff",lame:"atk",ombre:"atk",pillard:"atk",runiste:"staff",geo:"staff"};
   /* ================= Héros : 8 classes, chacune avec sa silhouette, sa tenue et son arme =================
      Dessin dans un repère de 32 px de large (centre du corps x = 15,5 ; sol y = 30), la tête monte jusqu'à y = -12.
      Rendu dans un cadre de 64 px (marge HP de 16 px) : l'arme et le chapeau ne sortent jamais du cadre.
@@ -20,7 +20,7 @@
      tight = cadre 32 px resserré sur le buste (portraits des compagnons). */
   const HP=16;
   const HAIRS=["#6b3a22","#e8c25a","#b5532c","#3a2a3c","#ece6d6","#9a5a2e","#d98a4a","#54406e"];
-  const HCLS={guerrier:0,archer:1,mage:4,gardien:5,peste:5,chrono:4,berserk:2,invoc:3};
+  const HCLS={guerrier:0,archer:1,mage:4,gardien:5,peste:5,chrono:4,berserk:2,invoc:3,alchi:6,lame:7,ombre:3,pillard:5,runiste:4,geo:0};
   function heroSpr(cls,col,anim,f,blink,arm){
     const T=HA[anim]||HA.idle,s=new Spr(32+2*HP,32+2*HP,HP,HP),F={flat:1},SK={dk:.17,lt:.3},ink=mix(col,INK,.84);
     let g=s;const P=(c,fn,o)=>g.part(c,fn,o),px=(x,y,c)=>g.set(Math.round(x),Math.round(y),c);
@@ -34,7 +34,7 @@
     /* Équipement dynamique (6 emplacements visibles + transmogrification + auras de haut niveau) */
     const AR=arm||{},AH=AR.coiffe,AC=AR.cape,AW=AR.arme,AS=AR.bouclier,AB=AR.ceinture,AF=AR.bottes,AURA=AR.aura;
     const bodyTheme=(AC&&AC.th)||null;
-    const robe=cls==="mage"||cls==="chrono"||(cls==="invoc"&&!!AC)||(AC&&(AC.cls==="mage"||AC.cls==="invoc")),caster=cls==="mage"||cls==="chrono"||cls==="invoc"||cls==="peste";
+    const robe=cls==="mage"||cls==="chrono"||(cls==="invoc"&&!!AC)||(AC&&(AC.cls==="mage"||AC.cls==="invoc")),caster=cls==="mage"||cls==="chrono"||cls==="invoc"||cls==="peste"||cls==="alchi"||cls==="runiste"||cls==="geo";
     const bodyCol=bodyTheme?bodyTheme.pri:col,bodyDk=mix(bodyCol,DARK,.45),bodyLt=mix(bodyCol,"#ffffff",.4),bodyMet=bodyTheme?bodyTheme.met:ST,bodyAcc=bodyTheme?bodyTheme.acc:GO;
     const u=Math.max(0,T.dy[f]),up=()=>{g.oy=HP+u},dn=()=>{g.oy=HP};                 /* le buste respire, les pieds restent au sol */
     /* un calque : dessiné à part, cerné, puis posé sur le personnage */
@@ -43,11 +43,11 @@
     const ph=f*Math.PI/5,bobF=Math.round(Math.sin(ph)*1.4);
     const R=Math.PI/180,idle=anim==="idle",rest=idle?(caster?44:cls==="gardien"?36:cls==="archer"?30:22):0;
     const aa=(T.arm[f]-rest)*R,sx=21.5,sy=14,AL=6,hx=sx+Math.cos(aa)*AL,hy=sy+Math.sin(aa)*AL;
-    const wa=((T.w[f]??-90)+(idle&&(cls==="guerrier"||cls==="berserk")?13:0))*R,ux=Math.cos(wa),uy=Math.sin(wa),vx=-uy,vy=ux;
+    const wa=((T.w[f]??-90)+(idle&&(cls==="guerrier"||cls==="berserk"||cls==="lame"||cls==="ombre"||cls==="pillard")?13:0))*R,ux=Math.cos(wa),uy=Math.sin(wa),vx=-uy,vy=ux;
     const la=T.left?(180-T.arm[f])*R:(102+(T.arm[f]-90)*-.15)*R,lsx=9.5,lsy=14,lhx=lsx+Math.cos(la)*AL,lhy=lsy+Math.sin(la)*AL;
     const SL=bodyTheme
-      ?({guerrier:bodyMet,archer:bodyCol,mage:bodyCol,gardien:bodyMet,peste:bodyTheme.sec,chrono:bodyCol,berserk:skin,invoc:bodyCol}[cls]||bodyCol)
-      :({guerrier:skin,archer:skin,gardien:RAG,mage:RAG,peste:"#8c7656",chrono:RAG,berserk:skin,invoc:OLDRAG}[cls]||skin);
+      ?({guerrier:bodyMet,archer:bodyCol,mage:bodyCol,gardien:bodyMet,peste:bodyTheme.sec,chrono:bodyCol,berserk:skin,invoc:bodyCol,alchi:bodyCol,lame:skin,ombre:bodyCol,pillard:bodyTheme.sec,runiste:bodyCol,geo:bodyCol}[cls]||bodyCol)
+      :({guerrier:skin,archer:skin,gardien:RAG,mage:RAG,peste:"#8c7656",chrono:RAG,berserk:skin,invoc:OLDRAG,alchi:RAG,ombre:RAGD,pillard:RAGP,runiste:RAG,geo:RAG}[cls]||skin);
     const GL=bodyTheme?({guerrier:bodyMet,gardien:bodyMet,archer:LE,berserk:LE}[cls]||skin):skin;
     const pull=cls==="archer"?((T.pull||[])[f]||0)*1.5:0;
     const hand=(x,y,c)=>{x=Math.round(x);y=Math.round(y);P(c,q=>q.rect(x-1,y-1,2,2),F);px(x,y,mix(c,DARK,.22))};
@@ -113,6 +113,21 @@
           P(WOOD,q=>ln(q,W2(-3,0),W2(10+e,0)),F);
           P(WOODD,q=>q.poly([W2(8.5+e,-3.2),W2(13.5+e,-3.2),W2(13.5+e,3.2),W2(8.5+e,3.2)]),{dk:.35});
           P(RUST,q=>ln(q,W2(11+e,-3),W2(11+e,3)),F);
+        }else if(wCls==="pillard"){
+          /* Pillard : vieux coutelas ébréché à garde de fer tordue */
+          const e=lim(13.5);
+          P(WOODD,q=>ln(q,W2(-3,0),W2(1,0),2),F);P(RUST,q=>ln(q,W2(1.5,-2.5),W2(1.5,2.5)),F);
+          P(RUSTL,q=>q.poly([W2(2.5,-1.8),W2(e-3,-2.2),W2(e,-.8),W2(e-2,1),W2(2.5,1.6)]),{dk:.4});px(...W2(7,1),RUST);px(...W2(10,-1),RUST);
+        }else if(wCls==="ombre"){
+          /* Ombre : vieux couteau rouillé à manche de corde */
+          const e=lim(10.5);
+          P(ROPE,q=>ln(q,W2(-2,0),W2(1,0),2),F);
+          P(RUSTL,q=>q.poly([W2(2,-1.2),W2(e-2,-1),W2(e,0),W2(e-2,1),W2(2,1.2)]),{dk:.4});px(...W2(5,0),RUST);
+        }else if(wCls==="lame"){
+          /* Lame-danseuse : dague d'entraînement en bois courbée, poignée entourée de ruban */
+          const e=lim(12);
+          P(ROPE,q=>ln(q,W2(-2,0),W2(1,0),2),F);px(...W2(-3,0),"#c84a8a");
+          P(WOOD,q=>q.poly([W2(2,-1.2),W2(e-3,-1.6),W2(e,-.4),W2(e-3,.8),W2(2,1.2)]),{dk:.35});
         }else if(wCls==="archer"){
           /* Arc rudimentaire en branche tordue + corde effilochée */
           const ba=(idle?-70:-90)*R,ax=Math.cos(ba),ay=Math.sin(ba),bx=-ay,by=ax,Bw=(a,b)=>[hx+ax*a+bx*b,hy+ay*a+by*b];
@@ -132,6 +147,16 @@
           }else if(wCls==="chrono"){
             P(RUST,q=>{ln(q,L(0,-1.5),L(3,-1.5));ln(q,L(3,-1.5),L(3,1.5));ln(q,L(3,1.5),L(0,1.5))},F);
             px(...L(1.5,0),ROPE);
+          }else if(wCls==="geo"){
+            /* Géomancien : branche noueuse avec un galet ficelé au bout */
+            P(ROPE,q=>ln(q,L(-1,-1),L(0,1)),F);P(STONE,q=>q.ell(...L(2,0),2,1.8),{dk:.3});px(...L(1.5,-1),STONEL);
+          }else if(wCls==="runiste"){
+            /* Runiste : bâton de marche coiffé d'un éclat de pierre gravé */
+            P(STONE,q=>q.poly([L(0,-1.5),L(3,-1),L(3.5,1),L(0,1.5)]),{dk:.3});px(...L(1.5,0),"#8fd6ff");
+          }else if(wCls==="alchi"){
+            /* Alchimiste : touillette de bois avec une petite fiole ficelée au bout */
+            P(ROPE,q=>ln(q,L(-1,-1),L(0,1)),F);
+            const e=L(2.2,0);P("#dfeef5",q=>q.ell(e[0],e[1],1.6,1.6),{lt:.6});px(e[0],e[1]+1,"#e8702c");px(...L(3.8,0),WOODD);
           }else{
             /* Invocateur : vieux bâton ligoté à un os fêlé */
             P(ROPE,q=>ln(q,L(-2,-1),L(0,1)),F);
@@ -168,6 +193,31 @@
         P(wp,q=>ln(q,W2(13+e,-4),W2(13+e,4),2),F);
         px(...W2(13+e,0),wa2);
         if(t>=3){px(...W2(16.5+e,-4),wa2);px(...W2(16.5+e,4),wa2);px(...W2(17+e,0),W)}
+      }else if(wCls==="pillard"){
+        /* Coutelas : large lame légèrement courbe, garde en coquille */
+        P(mix(wp,DARK,.45),q=>ln(q,W2(-3,0),W2(1,0),2),F);px(...W2(-4,0),wa2);
+        const e=lim(17.5);
+        P(wm,q=>q.poly([W2(3,-2.2),W2(e-4,-2.8),W2(e,-1.2),W2(e-3,1.4),W2(3,2)]),{dk:.32});
+        P(t>=3?wa2:W,q=>ln(q,W2(4.5,-1.6),W2(e-4,-2.2)),F);
+        P(wp,q=>{q.ell(...W2(2,0),2,2.8);ln(q,W2(0,2.5),W2(-3,2))},F);px(...W2(2,0),wa2);
+        if(t>=4&&f%2===0)px(...W2(e-1,-1.5),W);
+      }else if(wCls==="ombre"){
+        /* Dague courbe : lame fine et sombre, garde en croc, pointe qui luit */
+        P(mix(wp,DARK,.5),q=>ln(q,W2(-3,0),W2(1,0),2),F);px(...W2(-4,0),wa2);
+        const e=lim(13.5);
+        P(wm,q=>q.poly([W2(2.5,-1.3),W2(e-4,-1.8),W2(e,-1.2),W2(e-3,.6),W2(2.5,1.3)]),{dk:.35});
+        P(t>=3?wa2:mix(wm,"#ffffff",.4),q=>ln(q,W2(4,-.8),W2(e-3,-1.2)),F);
+        P(wp,q=>{ln(q,W2(1.5,-2.5),W2(2.5,0));ln(q,W2(1.5,2.5),W2(2.5,0))},F);
+        if(t>=4&&f%2===0)px(...W2(e+1,-1),wa2);
+      }else if(wCls==="lame"){
+        /* Lames jumelles : sabre court recourbé, garde en croissant, ruban qui flotte */
+        P(mix(wp,DARK,.45),q=>ln(q,W2(-3,0),W2(1,0),2),F);
+        const e=lim(17);
+        P(wm,q=>q.poly([W2(2.5,-1.6),W2(e-5,-2.6),W2(e-1,-1.8),W2(e,0),W2(e-4,.2),W2(2.5,1.4)]),{dk:.3});
+        P(t>=3?wa2:W,q=>ln(q,W2(4,-1.2),W2(e-4,-2)),F);
+        P(wp,q=>{ln(q,W2(1.5,-3),W2(2.5,0));ln(q,W2(1.5,3),W2(2.5,0))},F);
+        const rb=[0,1,1,0,-1,-1,0,1,1,0][f];P(ws,q=>{q.px(...W2(-4,1+rb));q.px(...W2(-5,2+rb))},F);
+        if(t>=4&&f%2===0)px(...W2(e-1,-2),W);
       }else if(wCls==="archer"){
         const ba=(idle?-70:-90)*R,ax=Math.cos(ba),ay=Math.sin(ba),bx=-ay,by=ax,Bw=(a,b)=>[hx+ax*a+bx*b,hy+ay*a+by*b];
         P(wp,q=>{ln(q,Bw(10,-3),Bw(7,0));ln(q,Bw(7,0),Bw(3,1));ln(q,Bw(3,1),Bw(-3,1));ln(q,Bw(-3,1),Bw(-7,0));ln(q,Bw(-7,0),Bw(-10,-3));ln(q,Bw(2,2),Bw(-2,2))},F);
@@ -187,6 +237,26 @@
           P(wood,q=>{ln(q,L(0,0),L(3,-2));ln(q,L(3,-2),L(6,0));ln(q,L(6,0),L(6,3));ln(q,L(6,3),L(4,4));ln(q,L(4,4),L(2,3))},F);
           const e=L(3.5,1.5);P(wa2,q=>q.ell(e[0],e[1],1.7,1.7),{lt:.75});px(e[0],e[1]-1,W);
           P(wp,q=>[L(-2,2),L(-4,-2),L(-3,2)].forEach(a=>q.px(a[0],a[1])),F);
+        }else if(wCls==="geo"){
+          /* Bâton-menhir : un bloc de pierre flotte au-dessus du bâton, cristal au palier 3 */
+          const fl=[0,0,-1,-1,-1,0,0,1,1,1][f],e=L(4,0),cx=Math.round(e[0]),cy=Math.round(e[1])+fl;
+          P(wm,q=>{ln(q,L(-1,-2),L(-1,2))},F);
+          P(mix(ws,"#7a7882",.5),q=>q.poly([[cx-2,cy-3],[cx+2,cy-4],[cx+3,cy+2],[cx-1,cy+4],[cx-3,cy+1]]),{dk:.3});
+          P(mix(ws,"#c8c6d0",.4),q=>q.line(cx-1,cy-2,cx+1,cy-3),F);if(t>=3){P(wa2,q=>q.poly([[cx,cy-6],[cx+1,cy-4],[cx-1,cy-4]]),F);if(f%3===0)px(cx,cy-6,W)}
+        }else if(wCls==="runiste"){
+          /* Burin-sceptre : pierre taillée sertie de métal, rune qui luit */
+          P(wm,q=>{ln(q,L(-1,-2.5),L(-1,2.5))},F);
+          const e=L(2.5,0),cx=Math.round(e[0]),cy=Math.round(e[1]);
+          P(mix(ws,"#8a8a96",.4),q=>q.poly([[cx-2,cy-3],[cx+2,cy-3],[cx+3,cy],[cx+2,cy+3],[cx-2,cy+3],[cx-3,cy]]),{dk:.3});
+          P(wa2,q=>{q.px(cx,cy-1);q.px(cx,cy);q.px(cx-1,cy+1);q.px(cx+1,cy+1)},F);if(f%3===0)px(cx,cy-2,W);
+          if(t>=3){px(...L(6,0),wa2);if(f%2===0)px(...L(6.5,-2),W)}
+        }else if(wCls==="alchi"){
+          /* Sceptre-alambic : ballon de verre rempli d'un liquide qui bouillonne, bouchon et serpentin de métal */
+          P(wm,q=>{ln(q,L(-1,-2),L(-1,2));ln(q,L(-3,-2.5),L(-1,-2));ln(q,L(-3,2.5),L(-1,2))},F);
+          const e=L(3.2,0),cx=Math.round(e[0]),cy=Math.round(e[1]);
+          P("#dfeef5",q=>q.ell(cx,cy,3,3),{lt:.55});P(wa2,q=>{q.ell(cx,cy+1,2.1,1.6);q.clear(cx-3,cy-3,7,3)});
+          px(cx-1,cy-1,W);px(...L(6.4,0),mix(wp,DARK,.3));
+          if(f%3===0)px(cx+1,cy,W);if(t>=3){px(...L(7.4,-1),wa2);if(f%2===0)px(...L(8,1),W)}
         }else if(wCls==="chrono"){
           const e=L(4,0),cx=Math.round(e[0]),cy=Math.round(e[1]);
           P(wm,q=>{q.ell(cx,cy,3.5,3.5);q.clear(cx-1,cy-1,3,3)});
@@ -228,14 +298,18 @@
         if(AC){P(BONE,q=>{q.line(5,10,4,7);q.line(7,9,7,6)},F);px(4,6,RED);px(3,7,RED);px(7,5,RED);px(8,6,RED)}else{P(WOOD,q=>q.line(6,10,5,7),F);px(5,6,ROPE)}}
       if(cls==="mage"&&!AH)P(hair,q=>q.poly([[8,2],[12,2],[11,14],[5-sw,16],[6,8]]));
       if(cls==="berserk")P(hair,q=>q.poly([[8,0],[12,0],[12,13],[8-sw,15],[4-sw,16],[5-sw,11],[5,7]]));
+      if(cls==="lame")P(hair,q=>q.poly([[13,-3],[9,-2],[7,4],[7-sw,10],[9-sw,13],[11-sw,8],[12,2]]));
       if(wIsStaff&&anim!=="staff"&&anim!=="cast")drawWeapon(effWCls,AW);
       /* Esprit de l'invocateur ou relique flottante (orbe, grimoire, cadran, fiole) animée image par image */
-      if(AS&&(AS.cls==="mage"||AS.cls==="invoc"||AS.cls==="chrono"||AS.cls==="peste")){
+      if(AS&&(AS.cls==="mage"||AS.cls==="invoc"||AS.cls==="chrono"||AS.cls==="peste"||AS.cls==="alchi"||AS.cls==="runiste"||AS.cls==="geo")){
         dn();const ox=2,oy=7+bobF,a1=AS.th.pri,a2=AS.th.acc,am2=AS.th.met;
         if(AS.cls==="mage"){P(a2,q=>q.ell(ox,oy,2.6,2.6),{lt:.7});px(ox-1,oy-1,W);if(AS.tier>=2)P(am2,q=>{q.px(ox-3,oy+1);q.px(ox+3,oy-1)},F)}
         if(AS.cls==="invoc"){P(a1,q=>q.rect(ox-2,oy-2,5,6));P(am2,q=>q.rect(ox-2,oy-2,1,6),F);px(ox,oy,a2);px(ox+1,oy+1,W)}
         if(AS.cls==="chrono"){P(am2,q=>{q.ell(ox,oy,3,3);q.clear(ox-1,oy-1,3,3)});px(ox,oy,a2);px(ox+Math.round(Math.cos(ph)),oy+Math.round(Math.sin(ph)),W)}
         if(AS.cls==="peste"){P("#d8eef5",q=>q.ell(ox,oy,2.4,2.6),{lt:.5});P(a2,q=>q.rect(ox-1,oy,3,2),F);px(ox,oy-3,am2)}
+        if(AS.cls==="geo"){P(mix(a1,"#7a7882",.5),q=>q.poly([[ox-2,oy-2],[ox+2,oy-3],[ox+3,oy+1],[ox,oy+3],[ox-3,oy+1]]),{dk:.3});px(ox,oy-1,a2);if(AS.tier>=3)px(ox+1,oy-4,a2)}
+        if(AS.cls==="runiste"){P(mix(a1,"#8a8a96",.5),q=>q.rect(ox-2,oy-3,5,7));P(a2,q=>{q.line(ox-1,oy-2,ox-1,oy+2);q.px(ox,oy-1);q.px(ox+1,oy);q.px(ox,oy+1)},F);if(f%4===0)px(ox+1,oy-2,W)}
+        if(AS.cls==="alchi"){P(a1,q=>q.rect(ox-2,oy-2,5,6));P(am2,q=>q.rect(ox-2,oy-2,1,6),F);P("#dfeef5",q=>q.ell(ox+1,oy+1,1.4,1.6),F);px(ox+1,oy+2,a2);px(ox,oy-3,am2)}
       }else if(cls==="invoc"){const wb=idle?[0,0,-1,-1,-1,0,0,1,1,1][f]:-1;dn();
         if(bodyTheme){P(bodyAcc,q=>{q.ell(1.5,5+wb,2,2);q.px(0,8+wb);q.px(1,9+wb)},{lt:.6});px(1,5+wb,B);px(3,5+wb,B)}
         else{px(2,7+wb,"#b8a4d8");if(f%2===0)px(3,6+wb,"#dfd4f2")}}});
@@ -244,9 +318,12 @@
     lay(()=>{up();
       if(!(pull>0)){P(SL===skin?skD:mix(SL,DARK,.2),q=>q.line(lsx-.5,lsy,lhx-.5,lhy,2),SL===skin?F:undefined);hand(lhx,lhy+.5,GL===skin?skin:mix(GL,DARK,.2))}
       /* Bouclier / brassard porté au bras arrière pour les non-Gardiens */
-      if(AS&&cls!=="gardien"&&(AS.cls==="guerrier"||AS.cls==="gardien"||AS.cls==="berserk"||AS.cls==="archer")){
+      if(AS&&cls!=="gardien"&&(AS.cls==="guerrier"||AS.cls==="gardien"||AS.cls==="berserk"||AS.cls==="archer"||AS.cls==="lame"||AS.cls==="ombre"||AS.cls==="pillard")){
         const bx=Math.round(lhx-1),by=Math.round(lhy);
         if(AS.cls==="archer"){P(AS.th.pri,q=>q.rect(bx-1,by-2,3,4));px(bx,by-1,AS.th.acc)}
+        else if(AS.cls==="pillard"){P(AS.th.pri,q=>q.ell(bx,by+1,2.8,2.6));P(AS.th.sec,q=>q.rect(bx-1,by-3,3,2),F);px(bx,by+1,AS.th.acc);px(bx-1,by,GO)}
+        else if(AS.cls==="ombre"){P(AS.th.met,q=>{q.line(bx,by-4,bx,by+1);q.px(bx+1,by-3)},F);P(AS.th.pri,q=>q.rect(bx-1,by+1,3,2),F);px(bx,by+3,AS.th.acc)}
+        else if(AS.cls==="lame"){P(AS.th.pri,q=>{q.ell(bx,by,4.2,4.2);q.clear(bx-5,by+1,11,5)});P(AS.th.met,q=>{q.line(bx,by,bx-3,by-3);q.line(bx,by,bx,by-4);q.line(bx,by,bx+3,by-3)},F);px(bx,by,AS.th.acc)}
         else if(AS.cls==="berserk"){P(AS.th.pri,q=>q.ell(bx,by,3.4,3.4));P(AS.th.met,q=>q.ell(bx,by,1.4,1.4),F);if(AS.tier>=2)px(bx,by,AS.th.acc)}
         else{P(AS.th.met,q=>q.poly([[bx-3,by-4],[bx+3,by-4],[bx+3,by+1],[bx,by+5],[bx-3,by+1]]));P(AS.th.pri,q=>q.poly([[bx-2,by-3],[bx+2,by-3],[bx+2,by],[bx,by+3.5],[bx-2,by]]));px(bx,by-1,AS.th.acc)}
       }
@@ -265,7 +342,7 @@
         P(AF?AF.th.pri:SAND,q=>{q.rect(10+step,29,4,1);q.rect(17+step,29,4,1)},F);
         if(AF&&AF.tier>=2){px(11+step,29,AF.th.acc);px(18+step,29,AF.th.acc)}
       }else{
-        const LG={guerrier:"#6a5a52",archer:"#785d44",gardien:bodyTheme?STD:"#6b6058",peste:"#6e563c",berserk:skin,invoc:"#483d46"}[cls]||"#6a5a52";
+        const LG={guerrier:"#6a5a52",archer:"#785d44",gardien:bodyTheme?STD:"#6b6058",peste:"#6e563c",berserk:skin,invoc:"#483d46",alchi:"#5a4636",lame:"#5a3a4a",ombre:"#3a3048",pillard:"#4a3a2a",runiste:"#3a4a5a",geo:"#4a4436"}[cls]||"#6a5a52";
         P(LG,q=>{q.rect(10,21,5,5);q.rect(16+step,21,5,5)},LG===skin?SK:undefined);
         if(AF){
           const BT2=AF.cls==="guerrier"||AF.cls==="gardien"?AF.th.met:AF.th.pri;
@@ -298,6 +375,12 @@
         if(cls==="chrono"){chest(bodyCol);belt(bodyDk);P(bodyMet,q=>q.poly([[8,10],[23,10],[15.5,15]]),F);P(bodyCol,q=>q.poly([[10,10],[21,10],[15.5,13]]),F);P(bodyAcc,q=>q.ell(15.5,16.5,1.6,1.6));px(15,16,B);px(16,17,B)}
         if(cls==="berserk"){chest(skin);[[15,12],[15,13],[15,14],[11,15],[12,15],[13,15],[14,15],[16,15],[17,15],[18,15],[19,15],[15,17]].forEach(([x,y])=>px(x,y,skD));[[10,13],[11,14],[12,13]].forEach(([x,y])=>px(x,y,"#c8302a"));
           P(bodyTheme.sec,q=>q.line(10,11,20,18),F);skirt(bodyCol,4,[9,15,21]);belt(LED);if(!AB){px(15,19,BONE);px(16,19,BONE)}}
+        if(cls==="geo"){chest(bodyCol);P(bodyTheme.sec,q=>{q.ell(11,13,2,1.5);q.ell(19,17,2.2,1.4);q.ell(13,19,1.6,1)},F);skirt(bodyCol,4,[10,14,17,21]);belt(LED);P(mix(bodyCol,"#7a7882",.5),q=>q.ell(15.5,13,1.6,1.6),F);px(15,13,bodyAcc);P(bodyDk,q=>q.poly([[7,10],[24,10],[22,13],[9,13]]))}
+        if(cls==="runiste"){chest(bodyCol);P(bodyDk,q=>q.rect(14,11,3,9),F);P(bodyAcc,q=>{q.px(15,13);q.px(15,15);q.px(15,17)},F);skirt(bodyCol,4,[10,13,18,21]);P(bodyDk,q=>q.rect(9,22,13,1),F);belt(bodyMet)}
+        if(cls==="pillard"){chest(bodyTheme.sec);P(bodyCol,q=>{q.rect(9,11,4,9);q.rect(18,11,4,9)});P(bodyDk,q=>{q.line(12,11,12,19);q.line(18,11,18,19)},F);skirt(bodyDk,3,[10,14,18]);belt(bodyAcc);if(!AB){px(11,20,GO);px(20,20,GO)}px(10,13,bodyMet);px(21,13,bodyMet)}
+        if(cls==="ombre"){chest(bodyCol);P(bodyDk,q=>{q.line(10,11,20,18);q.line(20,11,13,16)},F);skirt(bodyDk,3,[10,15,20]);belt(LED);if(!AB){px(12,19,bodyMet);px(18,19,bodyMet)}P(bodyDk,q=>q.poly([[7,10],[24,10],[22,13],[9,13]]))}
+        if(cls==="lame"){chest(bodyCol);P(skin,q=>q.rect(11,17,9,2),SK);P(bodyTheme.sec,q=>q.line(10,11,21,16),F);skirt(bodyCol,3,[10,12,14,16,18,20]);belt(bodyAcc);P(bodyTheme.sec,q=>{q.px(10+sw,23);q.px(9+sw,24)},F)}
+        if(cls==="alchi"){chest(bodyTheme.sec);P(bodyCol,q=>{q.rect(11,13,9,7);q.rect(10,20,11,3)});P(bodyDk,q=>{q.line(11,13,13,11);q.line(19,13,17,11)},F);P(bodyLt,q=>q.rect(13,16,4,2),F);belt(LED);if(!AB){px(11,19,"#e8702c");px(19,19,"#7ad0e8")}px(15,14,bodyAcc)}
         if(cls==="invoc"){chest(bodyCol);belt(BONE);P(mix(bodyCol,DARK,.5),q=>q.poly([[7,10],[24,10],[23,14],[15.5,17],[8,14]]));[[15,12],[16,13],[15,14],[14,13]].forEach(([x,y])=>px(x,y,bodyAcc))}
       }else{
         /* Tenue de départ « pouilleux » : t-shirt/tunique abîmée, toile rapiécée, cuir craquelé pour l'Invocateur */
@@ -327,6 +410,34 @@
           chest(skin);[[15,12],[15,13],[15,14],[11,15],[12,15],[13,15],[14,15],[16,15],[17,15],[18,15],[19,15],[15,17]].forEach(([x,y])=>px(x,y,skD));
           [[10,13],[11,14],[12,13]].forEach(([x,y])=>px(x,y,"#a8322c"));
           skirt(RAGD,3,[9,12,15,18,21]);P(RAGP,q=>q.rect(12,20,3,2),F);belt(ROPE);
+        }
+        if(cls==="geo"){
+          /* Habits de toile couverts de poussière, galets dans une poche */
+          chest(RAG);P("#7a8a4a",q=>{q.ell(11,13,1.6,1.2);q.ell(19,16,1.8,1.2)},F);skirt(RAGD,3,[10,13,17,20]);belt(ROPE);P(STONE,q=>q.ell(19,19.5,1.4,1.2),F);
+        }
+        if(cls==="runiste"){
+          /* Tunique d'apprenti, sacoche de burins */
+          chest(RAG);P(RAGD,q=>q.rect(14,11,3,9),F);P("#8fd6ff",q=>q.px(15,14),F);skirt(RAGD,3,[10,14,18]);belt(ROPE);P(STONE,q=>q.rect(18,19,3,2),F);
+        }
+        if(cls==="pillard"){
+          /* Chemise ouverte, vieux gilet râpé et petite bourse à la ceinture */
+          chest(RAGP);P(RAGD,q=>{q.rect(9,11,4,8);q.rect(18,11,4,8)});P(skD,q=>q.rect(14,11,3,2),F);
+          skirt(RAGD,2,[11,16,20]);belt(ROPE);P("#8a6a3a",q=>q.ell(19,20,1.6,1.4),F);px(19,20,GO);
+        }
+        if(cls==="ombre"){
+          /* Haillons sombres et capuchon rapiécé */
+          chest(RAGD);P(mix(RAGD,DARK,.3),q=>{q.line(11,12,13,17);q.line(19,12,18,16)},F);P(RAG,q=>q.rect(16,14,3,2),F);
+          skirt(mix(RAGD,DARK,.2),3,[9,12,16,20]);belt(ROPE);
+        }
+        if(cls==="lame"){
+          /* Tunique courte de toile nouée par un ruban usé */
+          chest(RAG);P(RAGD,q=>q.line(11,11,20,17),F);P(RAGP,q=>q.rect(12,14,3,2),F);
+          skirt(RAGD,3,[10,13,16,19]);belt(ROPE);px(10+sw,22,"#c84a8a");px(9+sw,23,"#c84a8a");
+        }
+        if(cls==="alchi"){
+          /* Chemise de toile et vieux tablier taché de brûlures */
+          chest(RAG);P("#8a6a4a",q=>{q.rect(11,13,9,7);q.rect(11,20,9,2)});P("#6a4e36",q=>{q.line(11,13,13,11);q.line(19,13,17,11)},F);
+          px(13,15,"#4a3424");px(17,17,"#4a3424");px(14,18,"#e8702c");skirt(RAGD,2,[10,14,18]);belt(ROPE);
         }
         if(cls==="invoc"){
           /* Cuir abîmé et rapiécé (au lieu d'une grande robe de départ) */
@@ -422,6 +533,37 @@
           P(h2,q=>{q.line(11,-2,7,-8);q.line(7,-8,7,-11);q.line(9,-5,4,-8);q.line(20,-2,24,-8);q.line(24,-8,24,-11);q.line(22,-5,27,-8)},F);
           P(hc,q=>{q.ell(9.5,.5,1.8,1.4);q.ell(15.5,-.5,1.9,1.7);q.ell(21.5,.5,1.8,1.4)});
           px(15,0,ha);if(ht>=2){px(7,-11,ha);px(24,-11,ha)}
+        }else if(hCls==="geo"){
+          /* Capuche de pierre et de lichen, cristal au front */
+          P(mix(hc,"#7a7882",.35),q=>{q.ell(15.5,2,8.2,7.6);q.rect(12,-6,7,1);q.rect(13,-7,4,1)});
+          face(skin,16,5.2,5.4,4.6);P(h2,q=>{q.px(9,0);q.px(10,-2);q.px(21,0);q.px(20,-3)},F);
+          P(ha,q=>q.poly([[15,-2],[17,-2],[16,-5]]),F);if(ht>=4)EY=ha;
+        }else if(hCls==="runiste"){
+          /* Diadème gravé avec une pierre de rune au front */
+          face();if(cls==="runiste")cap(hair,4.6);else P(hair,q=>{q.ell(15.5,1.2,7.3,4.6);q.clear(11,3,12,9)});
+          P(hm,q=>q.rect(8,0,16,1),F);P(mix(hc,"#8a8a96",.3),q=>q.rect(14,-2,4,3),F);px(15,-1,ha);px(16,-1,ha);
+          if(ht>=3){px(10,0,ha);px(21,0,ha)}if(ht>=4)EY=ha;
+        }else if(hCls==="pillard"){
+          /* Chapeau à larges bords relevés, plume au palier 3 */
+          face();if(cls==="pillard")P(hair,q=>{q.rect(8,3,3,6);q.rect(21,3,2,5)});
+          P(hc,q=>{q.ell(15.5,-1,6.2,4.2);q.clear(8,1,16,4)});P(mix(hc,DARK,.25),q=>{q.ell(15.5,.8,10.2,2.1);q.clear(9,-1,14,1)});
+          P(h2,q=>q.rect(10,-1,12,1),F);px(15,-1,ha);
+          if(ht>=3)P(ha,q=>{q.line(20,-3,25,-8);q.line(21,-3,25,-6)},F);
+        }else if(hCls==="ombre"){
+          /* Capuche profonde et masque d'étoffe : on ne voit que les yeux */
+          P(mix(hc,DARK,.2),q=>{q.ell(15.5,2.4,8.3,7.9);q.poly([[9,-3],[15.5,-8-(ht>=3?1:0)],[22,-3]])});
+          face(skin,16,4.6,5.4,4.6);P(h2,q=>q.rect(10,6,12,5),F);P(mix(h2,DARK,.3),q=>q.rect(10,8,12,1),F);
+          P(hc,q=>{q.rect(8,-1,2,8);q.rect(21,-1,2,8)},F);mouth=0;blush=0;if(ht>=4)EY=ha;
+        }else if(hCls==="lame"){
+          /* Bandeau de soie noué, deux rubans qui flottent derrière */
+          face();if(cls==="lame")cap(hair,4.6);else P(hair,q=>{q.ell(15.5,1.2,7.3,4.6);q.clear(11,3,12,9)});
+          P(hc,q=>q.rect(8,0,16,2),F);P(ha,q=>q.rect(15,0,2,2),F);
+          P(h2,q=>{q.line(8,1,4-sw,5);q.line(8,2,5-sw,7)},F);if(ht>=3){px(12,0,hm);px(19,0,hm)}
+        }else if(hCls==="alchi"){
+          /* Bonnet de cuir avec grosses lunettes relevées sur le front */
+          face();P(hc,q=>{q.ell(15.5,.8,7.6,4.6);q.clear(8,3,16,9)});P(h2,q=>q.rect(8,1,16,1),F);
+          [12,19].forEach(x=>{P(hm,q=>q.ell(x,0,2.2,2),F);P(ha,q=>q.ell(x,0,1.2,1.1),F);px(x-1,-1,W)});
+          if(ht>=3){px(15,-4,ha);px(16,-4,ha)}
         }else{
           /* Chronomancien */
           P(hc,q=>q.ell(15.5,2.5,8,7.6));P(hm,q=>q.ell(16,5.3,5.9,5.3),F);face(skin,16,5.5,5,4.4);
@@ -441,6 +583,13 @@
         if(cls==="chrono"){face();cap(hair,4.6);P(hair,q=>{q.rect(8,3,3,7);q.rect(21,3,2,6);q.rect(12,8,8,2);q.rect(13,10,6,2);q.rect(15,12,2,1)});px(15,8,skin);px(16,8,skin);mouth=0}
         if(cls==="berserk"){face();cap(hair,4.8);P(hair,q=>{q.rect(8,3,3,7);q.rect(21,3,2,6);q.rect(11,8,10,2);q.rect(12,10,8,1);q.px(13,11);q.px(16,11);q.px(18,11);q.clear(15,8,3,1);q.poly([[10,-2],[12,-6],[15,-3]]);q.poly([[16,-3],[19,-6],[21,-2]])});
           [[12,3],[13,3],[14,4],[20,3],[19,3],[18,4]].forEach(([x,y])=>px(x,y,B));[[11,7],[12,8],[21,7],[20,8]].forEach(([x,y])=>px(x,y,"#a8322c"));blush=0;mouth=0}
+        if(cls==="geo"){face();cap(hair,4.7);P(hair,q=>{q.rect(8,2,3,8);q.rect(21,3,2,6);q.px(12,3);q.px(17,3)});P(ROPE,q=>q.rect(8,1,16,1),F);P(STONE,q=>q.ell(15.5,1,1.4,1.2),F)}
+        if(cls==="runiste"){face();cap(hair,4.8);P(hair,q=>{q.rect(8,2,3,9);q.rect(21,3,2,7);q.px(12,3);q.px(19,3)});P(ROPE,q=>q.rect(8,1,16,1),F);px(15,1,"#8fd6ff")}
+        if(cls==="pillard"){face();cap(hair,4.6);P(hair,q=>{q.rect(8,3,3,6);q.rect(21,3,2,5);q.px(13,3);q.px(18,3)});P("#a8322c",q=>{q.ell(15.5,1,7.4,3);q.clear(8,2,16,3)});P("#a8322c",q=>{q.line(8,1,5-sw,4);q.line(8,2,6-sw,6)},F);px(12,0,"#f1e4bf");px(19,0,"#f1e4bf")}
+        if(cls==="ombre"){face();cap(hair,4.7);P(hair,q=>{q.rect(8,2,3,8);q.rect(21,3,2,6);q.px(12,3);q.px(13,3);q.px(14,3)});P(RAGD,q=>q.rect(10,7,12,4),F);mouth=0;blush=0}
+        if(cls==="lame"){face();cap(hair,4.6);P(hair,q=>{q.rect(8,3,3,7);q.rect(21,3,2,5);q.px(12,3);q.px(13,3);q.px(19,3)});P("#c84a8a",q=>q.rect(20,-2,2,2),F)}
+        if(cls==="alchi"){face();cap(hair,4.6);P(hair,q=>{q.rect(8,3,3,6);q.rect(21,3,2,5);q.px(12,3);q.px(19,3)});P(LED,q=>q.rect(8,1,16,1),F);
+          [12,19].forEach(x=>{P("#b8893a",q=>q.ell(x,0,1.8,1.6),F);px(x,0,"#9fd8e8")})}
         if(cls==="invoc"){face();cap(hair,4.9);P(hair,q=>{q.rect(8,2,3,8);q.rect(21,3,2,7);q.px(11,3);q.px(12,3);q.px(15,3);q.px(20,3);q.px(21,3)});blush=0}
       }
       [13,18].forEach(x=>{if(blink){px(x,6,EY);px(x+1,6,EY)}else{for(let y=4;y<7;y++){px(x,y,EY);px(x+1,y,EY)}px(x,4,W)}});

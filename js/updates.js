@@ -1,5 +1,71 @@
 /* Notes de mise à jour accessibles depuis le bouton parchemin. */
 const UPDATE_LOGS=[
+  {date:"30 novembre 2026",title:"Deuxième passif pour chaque classe et critique au-delà de 200 %",items:[
+    "Le critique au-delà de 200 % (100 % de critique + 100 % de super critique) n'est plus perdu : il augmente vos dégâts critiques, avec un rendement décroissant. Toutes les classes en profitent, surtout l'Archer, l'Ombre et la Lame-danseuse.",
+    "Chaque classe gagne un deuxième passif au niveau 200 : Vétéran (Guerrier), Flèche double (Archer), Bouclier de mana (Mage), Représailles (Gardien), Terre fertile (Druide), Boucle temporelle (Chronomancien), Soif de sang (Berserker).",
+    "Et aussi : Lien d'âme (Invocateur), Catalyseur (Alchimiste), Danse sans fin (Lame-danseuse), Coup de grâce (Ombre), Bourse pleine (Pillard), Runes dormantes (Runiste) et Cœur de pierre (Géomancien).",
+    "Bourse pleine (Pillard) : +5 % de dégâts par palier d'écus que vous avez sur vous (+10 % dès 1 k, +25 % dès 1 T, +30 % dès 1 qu…), jusqu'à +50 %. Dépenser votre or baisse donc un peu vos dégâts.",
+    "Le passif de chaque classe est décrit dans sa fiche (écran de départ et Personnage › Classe), avec la mention « Actif » une fois le niveau 200 atteint. Après un passage Oméga, il revient au niveau 200.",
+    "La réduction des dégâts subis apportée par la Terre est maintenant plafonnée à 25 % (elle pouvait monter vers 80 %). Les classes en panoplie de Terre restent les plus solides, mais l'écart avec les autres est bien plus faible.",
+    "Résistance : le Gardien a un peu moins de PV et une défense normale (environ −35 % de résistance, il reste le plus solide) ; le Mage, le Chronomancien et le Runiste, les plus fragiles, subissent 15 % de dégâts en moins.",
+    "Classes agiles (Archer, Lame-danseuse, Ombre) : l'esquive au-delà du plafond de 60 % n'est plus perdue, à partir du niveau 200, elle accélère vos attaques au-delà de la vitesse maximale habituelle (jusqu'à +50 %). Un second plafond empêche de frapper plus d'une fois toutes les 0,15 s, élixirs compris.",
+    "Lame-danseuse : chaque point de combo donne +0,5 % de dégâts (au lieu de +1 %), et +0,8 % avec son passif Danse sans fin au niveau 200. Avec un gros combo, elle dépassait largement les autres classes.",
+    "Le bonus de vitesse des classes agiles monte progressivement : rien avant le niveau 200, plein effet au niveau 1000.",
+    "Équilibrage des classes : Druide +35 % de dégâts sur la durée ; Alchimiste +33 % de dégâts sur la durée ; Pillard et Géomancien un peu plus de dégâts ; Berserker : son passif Soif de sang donne +1 % de vol de vie (au lieu de +5 %).",
+    "Le critique récupéré au-delà de 200 % monte lui aussi progressivement, du niveau 200 au niveau 1000 : les classes agiles ne prennent plus une avance excessive vers le niveau 500.",
+    "Druide : ses coups directs font 90 % des dégâts normaux au lieu de 75 %. Gardien : nouveau bonus « Jeune rempart », +30 % de dégâts au début de la partie, qui s'efface jusqu'au niveau 1000 (le temps que Bastion prenne le relais).",
+    "Équilibrage : avec un équipement légendaire enchanté à +10, les classes font maintenant entre 0,8 et 1,35 fois les dégâts de la classe du milieu, du niveau 1000 au niveau 5000 : les plus fortes en dégâts (Mage, Runiste, Lame-danseuse) sont aussi les plus fragiles, les plus faibles (Pillard, Géomancien) les plus solides."]},
+  {date:"30 novembre 2026",title:"Nouvel écran de choix de classe",items:[
+    "Le choix de classe au départ est plus lisible : une grille de portraits à gauche, et à droite la fiche de la classe choisie (grand portrait, description et ses 3 sorts).",
+    "Chaque classe affiche sa façon de jouer (Mêlée, Distance, Poison, Compagnons…) et sa prise en main (facile, moyenne ou avancée). Les 6 nouvelles classes portent l'étiquette « Nouveau ».",
+    "La même grille sert dans Personnage › Classe : cliquez sur une classe pour lire sa fiche, puis sur « Devenir… » pour en changer. Le prix ou la gratuité est indiqué sur le bouton, et votre classe actuelle est marquée.",
+    "Sur téléphone, la fiche passe au-dessus de la grille, les portraits se rangent sur 3 colonnes, et la fiche revient à l'écran quand vous touchez une classe."]},
+  {date:"30 novembre 2026",title:"Changer de classe plus facilement",items:[
+    "Le changement de classe se fait maintenant dans l'onglet Personnage › Classe (il quitte l'onglet Oméga).",
+    "Sans passage Oméga, changer de classe est gratuit et illimité avant le niveau 200. Entre les niveaux 200 et 500, vous avez droit à un seul changement gratuit. Ensuite (après le niveau 500 ou une fois ce changement utilisé), changer de classe coûte des éclats Oméga.",
+    "Le prix en éclats ne change pas, avec ou sans passage Oméga : 5 éclats Oméga, puis 5 de plus à chaque changement.",
+    "Nouveau code cadeau « Classe » : il offre un changement de classe gratuit, à n'importe quel niveau. Il est utilisable une seule fois.",
+    "Les codes « Classe » et de bienvenue ne servent plus qu'une seule fois par compte et par navigateur : ils ne reviennent plus après un passage Oméga ni après une nouvelle partie."]},
+  {date:"30 novembre 2026",title:"Nouvelle classe : le Géomancien",items:[
+    "Nouvelle classe jouable, le Géomancien : un maître de la pierre en capuche de roche et mante de lichen, avec un bâton-menhir dont le bloc de pierre flotte, et une pierre flottante dans l'autre main. Il dresse des obélisques qui frappent seuls et restent en place quand le monstre change. Il est solide et ses éclats de pierre font saigner.",
+    "Ses sorts : Obélisque (dresse un obélisque qui frappe à 230 %/s pendant 60 s ; 3 au plus, le plus ancien s'effondre), Séisme (chaque obélisque frappe d'un coup à 400 %) et Faille (les obélisques frappent deux fois plus vite pendant 10 s).",
+    "Une panoplie du Géomancien dans chacun des 12 mondes (capuche de pierre, mante de lichen, bâton-menhir, pierre flottante…), avec son bonus de classe : dégâts et réduction des dégâts subis.",
+    "Ses obélisques font l'essentiel de ses dégâts : il joue très bien sans surveillance, mais il a été réglé pour rester dans la moyenne des autres classes, un peu en dessous en fin de partie.",
+    "L'écran de choix de classe présente maintenant 14 classes."]},
+  {date:"30 novembre 2026",title:"Nouvelle classe : le Runiste",items:[
+    "Nouvelle classe jouable, le Runiste : un graveur de runes en manteau runique, armé d'un burin-sceptre et d'une tablette de pierre dont le glyphe luit. Chaque niveau d'enchantement porté sur ses 8 pièces d'équipement lui donne +0,75 % de dégâts, soit jusqu'à +60 % quand tout est enchanté à +10. Chacun de ses coups pose de la Gelure.",
+    "Ses sorts : Rune de choc (frappe à 250 %), Surcharge (double le bonus des enchantements pendant 8 s) et Sceau (grave un sceau qui explose au bout de 3 s, à 600 %).",
+    "Une panoplie du Runiste dans chacun des 12 mondes (diadème gravé, manteau runique, burin-sceptre, tablette de rune…), avec son bonus de classe : dégâts en plus.",
+    "Ses dégâts de base sont élevés, pour qu'il tienne la comparaison même avec un équipement peu enchanté ; ses enchantements le rendent ensuite un peu plus fort que la moyenne en fin de partie. Son bonus est plafonné : il ne dépasse jamais +60 % (+120 % pendant Surcharge)."]},
+  {date:"30 novembre 2026",title:"Nouvelle classe : le Pillard",items:[
+    "Nouvelle classe jouable, le Pillard : un brigand en bandana puis en chapeau à larges bords, armé d'un coutelas et d'une bourse lestée. Il gagne +30 % d'écus sur chaque monstre vaincu, même hors ligne, et un peu de Prospection (+10, soit environ +10 % d'objets trouvés). Ses dégâts sont un peu plus faibles que ceux des autres classes.",
+    "Ses sorts : Coup de bourse (frappe à 200 % et vole l'équivalent de 3 s de butin en écus), Racket (écus des monstres ×1,5 pendant 20 s) et Grand casse (frappe à 300 % ; le prochain monstre vaincu rapporte ×5 écus).",
+    "Une panoplie du Pillard dans chacun des 12 mondes (chapeau de pillard, gilet de contrebande, coutelas, bourse lestée…), avec son bonus de classe : écus, un peu de critique et la Prospection d'un trophée de Prospection du même monde + 15 % (de +6 dans le premier monde à +582 dans le dernier).",
+    "C'est la classe idéale pour faire grossir sa fortune : avec sa panoplie et ses sorts, il gagne environ deux à trois fois plus d'écus qu'une autre classe au même endroit."]},
+  {date:"30 novembre 2026",title:"Nouvelle classe : l'Ombre",items:[
+    "Nouvelle classe jouable, l'Ombre : une assassine encapuchonnée et masquée, armée d'une dague courbe et d'une main-gauche. Son premier coup sur chaque monstre est toujours critique, et elle fait ×3 dégâts aux monstres sous 25 % de leurs PV. Elle esquive bien et ses coups empoisonnent.",
+    "Ses sorts : Embuscade (frappe à 300 %, ×3 sur un monstre presque vaincu), Voile (esquive tous les coups et +50 % de critique pendant 6 s) et Marque (+40 % de dégâts pendant 10 s).",
+    "Une panoplie de l'Ombre dans chacun des 12 mondes (capuche d'ombre, cape de nuit, dague courbe, main-gauche…), avec son bonus de classe : critique et dégâts en plus.",
+    "Correction : les sorts qui donnent deux effets à la fois gardent maintenant les deux. Avant, le second remplaçait le premier : Rage du Berserker perdait son bonus de dégâts, et Accélération du Chronomancien sa vitesse d'attaque."]},
+  {date:"30 novembre 2026",title:"Nouvelle classe : la Lame-danseuse",items:[
+    "Nouvelle classe jouable, la Lame-danseuse : elle combat avec deux lames recourbées et un éventail d'acier. Chaque point de combo lui donne +0,5 % de dégâts : plus vous cliquez vite, plus elle frappe fort. Elle esquive mieux que les autres et ses coups font saigner.",
+    "Ses sorts : Pas de lame (3 coups rapides à 100 % qui ajoutent 6 points de combo, jusqu'à 80 ; au-delà, il faut cliquer soi-même), Tempo (le combo ne retombe pas pendant 10 s) et Final (frappe à 100 % + 10 % par point de combo, puis remet le combo à zéro).",
+    "Une panoplie de la Lame-danseuse dans chacun des 12 mondes (bandeau de soie, écharpe de danse, lames jumelles, éventail d'acier…), avec son bonus de classe : vitesse d'attaque et saignement en plus.",
+    "C'est une classe pour les joueurs actifs : avec un bon combo elle fait autant de dégâts que les autres classes ; si vous laissez le jeu tourner sans cliquer, elle est nettement plus faible."]},
+  {date:"30 novembre 2026",title:"Nouvelle classe : l'Alchimiste",items:[
+    "Nouvelle classe jouable, l'Alchimiste : maître des potions, il lance des fioles enflammées et chacun de ses coups pose de la Brûlure. Il porte un bonnet à lunettes, un tablier de laboratoire et un sceptre-alambic dont le liquide bouillonne.",
+    "Ses potions sont plus efficaces : les élixirs durent deux fois plus longtemps et les potions de soin rendent 50 % de plus.",
+    "Ses sorts : Fiole incendiaire (frappe à 200 % et ajoute 3 charges de brûlure), Distillation (boit gratuitement un de vos élixirs pas encore actif, sans le consommer ; sinon rend 25 % des PV) et Grand œuvre (fait exploser d'un coup toutes les charges du monstre, à 200 %).",
+    "Une panoplie de l'Alchimiste dans chacun des 12 mondes (bonnet à lunettes, tablier, sceptre-alambic, grimoire des recettes…), avec son bonus de classe : dégâts sur la durée et Brûlure en plus.",
+    "Son emblème (une fiole) apparaît dans le classement, et son filtre de classe aussi. Il a été équilibré pour faire autant de dégâts que les autres classes en milieu et fin de partie."]},
+  {date:"30 novembre 2026",title:"Équilibrage des classes",items:[
+    "Feu : les dégâts critiques qu'il donne suivent maintenant la même courbe que l'Agilité, la Sagesse et la Terre. Les premiers points rapportent le plus, puis l'effet ralentit et ne dépasse jamais +500 %. Auparavant il montait sans limite, ce qui rendait le Mage des centaines de fois plus fort que les autres classes à haut niveau.",
+    "Gardien : son ensemble de classe donne maintenant de l'Agilité (il attaque bien plus vite et peut frapper deux fois), ses dégâts de base passent de 95 % à 115 %, et il gagne « Bastion » : plus il a de PV max, plus il frappe fort (environ ×1,4 vers 100 000 PV, ×2,3 vers 100 millions).",
+    "Chronomancien : ses sorts font 90 % de dégâts au lieu de 120 % et son Écho rejoue les 3 dernières secondes au lieu de 5. Il garde ses recharges 30 % plus rapides et son Accélération.",
+    "Invocateur : son ensemble donne de l'Agilité (13 % de sa Sagesse), ses dégâts de base passent de 70 % à 100 %, Esprit lié invoque 2 esprits à 400 %/s (au lieu d'un à 300 %) et l'Armée spectrale dure 15 s à 400 %/s. Ses esprits montent en puissance avec le niveau : 50 % de leur force au niveau 1, 100 % au niveau 601. En contrepartie, son bonus de compagnons passe de +50 % à +35 % et Pacte donne ×1,5 au lieu de ×2 ; le bonus de compagnons de son ensemble ne change pas (environ +120 % au dernier palier).",
+    "Archer : nouveau bonus « Œil exercé », jusqu'à +50 % de dégâts gagnés progressivement en montant de niveau (plein effet au niveau 1001), pour qu'il ne décroche plus en fin de partie. Mage : ses sorts font +15 % de dégâts au lieu de +40 %.",
+    "Compagnons (toutes les classes) : jusqu'au niveau 200 rien ne change (×2 tous les 25 niveaux, ×3 tous les 100). Au-delà, les paliers sont plus doux (×1,1 tous les 25 niveaux, ×1,25 tous les 100) : les compagnons restent un renfort important sans remplacer votre héros en fin de partie.",
+    "Objectif : au niveau 2000, les classes font entre 0,8 et 2 fois les dégâts de la classe du milieu (le Gardien, plus résistant, vers le bas de la fourchette), le Mage, plus fragile, gardant un petit avantage (environ ×1,35 avec un équipement enchanté)."]},
   {date:"27 novembre 2026",title:"Icônes complètes et outils au juste prix",items:[
     "Icônes : les objets, ressources, plantes, poissons et clés qui dépassaient encore de leur case sont maintenant entiers, contour compris (haches, boucliers, coiffes, capes, fleurs, grands poissons…).",
     "Ouvriers pêcheurs : le flotteur de la canne ne sort plus du cadre quand l'ouvrier lance sa ligne.",

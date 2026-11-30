@@ -26,11 +26,23 @@ function spFxTxt(f,st,C){const sm=st.spellMult||C.spellMult||1,x=v=>"×"+String(
   if(f.t==="dot"&&D)return`${D.n} : <b>+${f.n}</b> charge${f.n>1?"s":""} (<b>~${fmt((st.dotPer&&st.dotPer[f.k]||0)*f.n)}</b>/s)`;
   if(f.t==="dot")return`Dégâts sur la durée : <b>~${fmt(st.hit*(f.m||0)*sm)}</b>/s pendant ${f.d||0} s`;
   if(f.t==="heal")return`Soin : <b>${fmt(st.maxHp*f.p)}</b> PV`;
-  if(f.t==="summon")return`Invoque <b>${f.n}</b> esprit${f.n>1?"s":""} pendant ${f.d} s : <b>~${fmt(st.hit*f.m*sm)}</b>/s chacun`;
+  if(f.t==="summon")return`Invoque <b>${f.n}</b> esprit${f.n>1?"s":""} pendant ${f.d} s : <b>~${fmt(st.hit*f.m*sm*spiritF())}</b>/s chacun${spiritF()<1?` (esprits à ${Math.round(spiritF()*100)} % de leur force : 100 % au niveau ${CLASSES[S.cls].spiritRamp[1]+1})`:""}`;
   if(f.t==="multi")return`<b>${f.n}</b> frappes de <b>~${fmt(st.hit*f.m*sm)}</b>`;
   if(f.t==="echo")return`Renvoie les dégâts infligés ces <b>${f.s}</b> dernières secondes`;
+  if(f.t==="combo")return`Combo : <b>+${f.n}</b> points, jusqu'à <b>${f.cap}</b> (au-delà, il faut cliquer)`;
+  if(f.t==="tempo")return`Le combo ne retombe pas pendant <b>${f.d}</b> s`;
+  if(f.t==="loot")return`Vole <b>~${fmt(farmGold(f.s)*lootMult())}</b> écus`;
+  if(f.t==="seal")return`Explosion au bout de ${f.d} s : <b>~${fmt(st.hit*f.m*sm)}</b>`;
+  if(f.t==="obel")return`Obélisque : <b>~${fmt(st.hit*f.m*sm)}</b>/s pendant ${f.d} s (${f.max} au plus, actuellement ${(S.obel||[]).filter(x=>x.until>S.time).length})`;
+  if(f.t==="quake")return`Dégâts : <b>~${fmt(st.hit*f.m*sm*Math.max(.5,(S.obel||[]).filter(x=>x.until>S.time).length))}</b> avec vos obélisques actuels`;
+  if(f.t==="heist")return`Le prochain monstre vaincu rapporte <b>×${f.m}</b> écus`;
+  if(f.t==="final")return`Dégâts : <b>~${fmt(st.hit*(f.m+f.per*Math.floor(S.combo||0))*sm)}</b> avec votre combo actuel (${Math.floor(S.combo||0)})`;
+  if(f.t==="brew")return`Boit gratuitement un élixir possédé pas encore actif, sinon soin de <b>${fmt(st.maxHp*(f.p||.25))}</b> PV`;
   if(f.t==="purge")return`Déclenche d'un coup tous les DoT du monstre, à <b>${Math.round(f.m*100)} %</b> de leurs dégâts restants`;
-  if(f.t==="buff"){const L={dmg:"Dégâts",spd:"Vitesse d'attaque",def:"Dégâts subis",crit:"Critique",dot:"Dégâts des DoT",ally:"Dégâts des compagnons",cdr:"Temps de recharge",pros:"Prospection",xp:"Expérience"};
+  if(f.t==="buff"){const L={dmg:"Dégâts",spd:"Vitesse d'attaque",def:"Dégâts subis",crit:"Critique",dot:"Dégâts des DoT",ally:"Dégâts des compagnons",cdr:"Temps de recharge",pros:"Prospection",xp:"Expérience",ecus:"Écus des monstres"};
+    if(f.k==="dodge")return`Esquive <b>100 %</b> pendant ${f.d} s`;
+    if(f.k==="turret")return`Obélisques <b>×${f.v}</b> plus rapides pendant ${f.d} s`;
+    if(f.k==="rune")return`Bonus des enchantements <b>×${f.v}</b> pendant ${f.d} s (actuellement +${fmtPct((CLASSES[S.cls].runeK||0)*runeE()*100)} %)`;
     return`${L[f.k]||"Bonus"} ${f.k==="crit"?"+"+f.v+" %":x(f.v)} pendant ${f.d} s`}
   return""}
 /* Attaque du monstre telle que le héros la subit : défense de classe, résistance (Terre) et buffs, cadence ralentie par la gelure */
@@ -46,7 +58,7 @@ function tipFor(el){
   if(t==="s"&&id==="xp"){const n=omegaN(),bx=S.buffs.filter(b=>b.k==="xp").reduce((a,b)=>a*b.v,1);
     return TL("Bonus d'expérience",`<div class="tt">Expérience supplémentaire gagnée à chaque victoire. Les bonus se multiplient entre eux.</div>${sep}<div>Sagesse : <b>+${fmt(st.sagesse)} %</b></div><div>Équipement, panoplies, Poissonnédia : <b>+${fmt(st.pctXp)} %</b></div><div>Oméga ${n} : <b>×${(1+.1*n).toFixed(1).replace(".",",")}</b> (+10 % par Oméga)</div>${bx!==1?`<div>Boosts actifs : <b>×${bx.toFixed(2).replace(".",",")}</b></div>`:""}${evOn("nuit")?`<div>Nuit : <b>×1,5</b></div>`:""}<div class="tg">Total : +${fmt(Math.round((st.xpM-1)*100))} %</div>`)}
   if(t==="s"){const B=statBreak()[id],L={hp:"Points de vie",dmg:"Dégâts par coup",agi:"Agilité",crit:"Coups critiques",dodge:"Esquive",prospection:"Prospection",xp:"Bonus d'expérience",dps:"Dégâts par seconde"}[id]||STAT_LBL[id]||id;
-    return TL(L,`<div class="tt">${STAT_INFO[id]||""}</div>${SEC[id]?`<div class="ts">Tous les ${SEC_STEP} points : ${SEC[id].asymp?`${SEC[id].f(secPct(1))} au 1er palier, puis rendement décroissant (asymptote < ${SEC_ASYMP} %)`:SEC[id].f(1)}</div><div>Bonus actuel : <b>${secTxt(id,st[id])}</b></div><div class="tt">Prochain palier à ${(Math.floor((st[id]||0)/SEC_STEP)+1)*SEC_STEP} points</div>`:""}${B?sep+`<div>Classe : <b>${fmt(B.base)}</b></div><div>Points investis : <b>${fmt(B.pts)}</b></div><div>Équipement : <b>${fmt(B.eq)}</b></div><div>Panoplies : <b>${fmt(B.set)}</b></div><div class="tg">Total : ${fmt(B.base+B.pts+B.eq+B.set)}</div>`:""}`)}
+    return TL(L,`<div class="tt">${STAT_INFO[id]||""}</div>${SEC[id]?`<div class="ts">Tous les ${SEC_STEP} points : ${SEC[id].asymp?`${SEC[id].f(secPct(1,SEC[id].max))} au 1er palier, puis rendement décroissant (${SEC[id].cap?`plafond ${SEC[id].cap} %`:`asymptote < ${SEC[id].max||SEC_ASYMP} %`})`:SEC[id].f(1)}</div><div>Bonus actuel : <b>${secTxt(id,st[id])}</b></div><div class="tt">Prochain palier à ${(Math.floor((st[id]||0)/SEC_STEP)+1)*SEC_STEP} points</div>`:""}${B?sep+`<div>Classe : <b>${fmt(B.base)}</b></div><div>Points investis : <b>${fmt(B.pts)}</b></div><div>Équipement : <b>${fmt(B.eq)}</b></div><div>Panoplies : <b>${fmt(B.set)}</b></div><div class="tg">Total : ${fmt(B.base+B.pts+B.eq+B.set)}</div>`:""}`)}
   /* Élément du monstre affiché à côté de son nom : faiblesse et résistances. */
   if(t==="mel"){const d=MON[id];if(!d)return"";const e=ELEMS[d.el];return TL(d.name,`<div>Élément : <b style="color:${e.c}">${e.n}</b></div><div>Faible : <b>${ELEMS[weakTo(d.el)].n}</b></div><div>Résiste : <b>${e.n}, ${ELEMS[BEATS[d.el]].n}</b></div>`)}
   if(t==="el"){const e=ELEMS[id];if(id==="neutre")return TL("Neutre",`<div class="tt">Aucun élément : ni bonus ni malus. Investissez des points en Feu, Eau, Terre ou Air pour choisir votre élément.</div>`);
@@ -65,7 +77,7 @@ function tipFor(el){
   if(t==="m"){const m=MON[id],k=S.best[id]||0,known=k>0;if(!known)return TL("???",`<div class="tt">Créature jamais vaincue. Elle vit dans ${ZONES[m.zone].name}.</div>${sep}${lootHTML(id)}`);const tr=bestTier(id),nx=BEST_T[tr];
     return TL(m.name,`<div class="tt">${ZONES[m.zone].name}${m.boss?" · boss":""}</div><div>Élément : <span style="color:${ELEMS[m.el].c}">${ELEMS[m.el].n}</span> · faible à ${ELEMS[weakTo(m.el)].n}</div>${sep}${lootHTML(id)}${sep}<div>Victoires : <b>${fmt(k)}</b>${nx?` · palier suivant à ${fmt(nx)}`:""}</div><div class="ts">Bonus actuel : +${tr*5} % de dégâts, +${tr*10} % de butin</div>`)}
   if(t==="q"){const q=S.q&&S.q.list[+id];if(!q)return"";return TL(q.txt,`<div>Progression : <b>${fmt(q.have)} / ${fmt(q.need)}</b></div>${sep}<div class="ts">+${fmt(q.ecus)} écus${q.xp?` · +${fmt(q.xp)} XP`:""}</div><div class="tt">Les trois quêtes du jour donnent en plus 1 éclat d'âme.</div>`)}
-  if(t==="cl"){const c=CLASSES[id];return TL(c.name,`<div class="ts">${c.desc}</div>${sep}<div class="tt">Sorts : ${c.spells.map(x=>x.name).join(", ")}</div>`)}
+  if(t==="cl"){const c=CLASSES[id];return TL(c.name,`<div class="ts">${c.desc}</div>${sep}<div class="tt">Sorts : ${c.spells.map(x=>x.name).join(", ")}</div>${CLS_P2[id]?`<div class="tt">Passif au niveau ${P2_LVL} : ${CLS_P2[id].name}</div>`:""}`)}
   if(t==="lk")return TL("Onglet verrouillé",`<div>Se débloque au <b>niveau ${TAB_LOCK[id]}</b>${id==="prest"?" (ou après une renaissance)":""}.</div><div class="tt">Vous êtes niveau ${S.lvl}.</div>`);
   if(t==="hd"){if(id==="xp"){const need=xpNeed(S.lvl);return TL(`Niveau ${S.lvl}`,`<div>${S.lvl>=lvlMax()?"Niveau maximum":`<b>${fmt(S.xp)}</b> / ${fmt(need)} XP (${Math.floor(S.xp/need*100)} %)`}</div><div class="tt">Bonus d'XP : ×${st.xpM.toFixed(2)}</div><div class="tt">+${PTS_PER_LVL} points de caractéristiques par niveau</div>`)}
     return TL("Écus",`<div><b>${fmt(S.ecus)}</b> en poche</div><div class="tt">Gagnés au total : ${fmt(S.st.ecus||0)}</div>${sep}<div class="tt">Victoires, objets cliquables, ventes, quêtes et coffres de donjon.</div>`)}

@@ -66,6 +66,37 @@
         s.part(AC,q=>q.ell(11,5.5,2,2),{lt:.6});s.set(10,5,W);
         s.part(P1,q=>{q.px(6,10);q.px(8,11);q.px(7,4)},F);
         if(t>=3){s.set(11,9,AC);s.set(14,6,AC)}
+      }else if(cls==="geo"){
+        /* Bâton-menhir : bloc de pierre flottant au-dessus du bâton */
+        s.part("#7e5a38",q=>q.line(3,14,8,9,2),F);
+        s.part("#8a8892",q=>q.poly([[9,2],[13,1],[14,6],[11,8],[8,6]]),{dk:.3});s.part(P1,q=>{q.px(10,3);q.px(12,5)},F);
+        if(t>=3){s.part(AC,q=>q.poly([[11,0],[12,0],[11,-1]]),F);s.set(14,2,AC)}
+      }else if(cls==="runiste"){
+        /* Burin-sceptre : manche et pierre taillée gravée */
+        s.part("#7e5a38",q=>q.line(3,14,9,8,2),F);s.part(MT,q=>q.rect(8,8,2,2),F);
+        s.part("#9a9aa6",q=>q.poly([[10,2],[14,3],[14,7],[10,8],[8,5]]),{dk:.3});s.part(AC,q=>{q.px(11,4);q.px(12,5);q.px(11,6)},F);
+        if(t>=3){s.set(15,2,AC);s.set(12,1,W)}
+      }else if(cls==="pillard"){
+        /* Coutelas à garde en coquille */
+        s.part(MT,q=>q.poly([[5,11],[12,3],[14,2],[13,5],[6,12]]),{dk:.3});s.set(12,4,W);
+        s.part(P1,q=>{q.ell(5,11,2.2,2.2);q.line(4,12,2,14)},F);s.part(AC,q=>q.px(5,11),F);
+        if(t>=3){s.set(14,1,AC);s.set(9,7,W)}
+      }else if(cls==="ombre"){
+        /* Dague courbe à garde en croc */
+        s.part(MT,q=>q.poly([[4,12],[11,4],[13,2],[12,5],[5,13]]),{dk:.3});s.set(11,4,W);
+        s.part(P1,q=>{q.line(2,10,6,14);q.rect(2,13,2,2)},F);s.part(AC,q=>q.px(2,14),F);
+        if(t>=3){s.set(13,1,AC);s.set(9,7,W)}
+      }else if(cls==="lame"){
+        /* Lames jumelles croisées, garde en croissant, ruban */
+        s.part(MT,q=>{q.poly([[3,13],[10,4],[12,2],[11,5],[4,14]]);q.poly([[13,13],[6,4],[4,2],[5,5],[12,14]])},{dk:.3});
+        s.part(P1,q=>{q.rect(2,12,3,3);q.rect(11,12,3,3)},F);s.part(AC,q=>{q.px(3,13);q.px(12,13)},F);
+        s.set(10,4,W);s.set(6,4,W);if(t>=3){s.set(12,1,AC);s.set(4,1,AC)}
+      }else if(cls==="alchi"){
+        /* Sceptre-alambic : manche de bois, ballon de verre au liquide bouillonnant, bouchon */
+        s.part("#7e5a38",q=>q.line(3,14,9,8,2),F);s.part(MT,q=>{q.line(8,9,10,7);q.px(7,8)},F);
+        s.part("#dfeef5",q=>q.ell(11,5,3.4,3.4),{lt:.55});s.part(AC,q=>{q.ell(11,5.6,2.4,2);q.clear(8,2,7,3)});
+        s.set(10,4,W);s.part(P1,q=>q.rect(13,1,2,2),F);
+        if(t>=2){s.set(12,5,W);s.set(9,2,AC)}if(t>=3){s.set(15,4,AC);s.set(14,8,AC)}
       }else if(cls==="chrono"){
         /* Sceptre-horloge / astrolabe */
         s.part(MT,q=>q.line(3,14,9,8,2),F);
@@ -117,6 +148,31 @@
         /* Couronne de ramures et spores */
         s.part(P2,q=>{q.line(5,9,2,4);q.line(2,4,2,1);q.line(4,6,1,5);q.line(11,9,14,4);q.line(14,4,14,1);q.line(12,6,15,5)},F);
         s.part(P1,q=>q.rect(3,9,10,3));s.part(AC,q=>{q.px(5,9);q.px(8,8);q.px(11,9);if(t>=2){q.px(2,1);q.px(14,1)}},F);
+      }else if(cls==="geo"){
+        /* Capuche de pierre à cornes de roche et cristal */
+        s.part("#8a8892",q=>{q.ell(8,9,5.4,4.8);q.rect(5,4,6,1);q.rect(6,3,3,1)},{dk:.25});
+        s.part(P1,q=>{q.px(4,8);q.px(12,9);q.px(6,11)},F);s.part("#1c1020",q=>q.ell(8,10,2.6,2),F);s.part(AC,q=>q.poly([[7,6],[9,6],[8,4]]),F);
+      }else if(cls==="runiste"){
+        /* Diadème gravé et pierre de rune */
+        s.part(MT,q=>{q.rect(2,9,12,2);q.clear(2,9,1,1);q.clear(13,9,1,1)});s.part("#9a9aa6",q=>q.poly([[6,4],[10,4],[11,8],[5,8]]),{dk:.3});
+        s.part(AC,q=>{q.px(8,5);q.px(7,6);q.px(8,7)},F);if(t>=3){s.set(3,9,AC);s.set(12,9,AC)}
+      }else if(cls==="pillard"){
+        /* Chapeau à larges bords et plume */
+        s.part(P1,q=>{q.ell(8,7,4.4,3.6);q.clear(0,8,16,8)});s.part(DK,q=>q.ell(8,9,7,2),F);
+        s.part(P2,q=>q.rect(4,7,8,1),F);s.set(8,7,AC);if(t>=2)s.part(AC,q=>{q.line(11,6,14,2);q.line(12,6,15,3)},F);
+      }else if(cls==="ombre"){
+        /* Capuche profonde et masque */
+        s.part(P1,q=>{q.ell(8,8,5.6,5.6);q.poly([[3,6],[8,1],[13,6]])});s.part("#1c1020",q=>q.ell(8,9,3.4,3.2),F);
+        s.part(P2,q=>q.rect(5,10,6,3),F);s.part(AC,q=>{q.px(6,8);q.px(9,8)},F);if(t>=3)s.set(8,1,AC);
+      }else if(cls==="lame"){
+        /* Bandeau de soie noué, rubans flottants */
+        s.part(P1,q=>{q.ell(7,7,6,3.6);q.clear(3,6,9,3)});s.part(AC,q=>q.rect(11,8,3,3),F);
+        s.part(P2,q=>{q.line(13,10,15,14);q.line(12,11,12,15)},F);if(t>=3){s.set(5,4,W);s.set(15,14,AC)}
+      }else if(cls==="alchi"){
+        /* Bonnet de cuir à grosses lunettes relevées */
+        s.part(P1,q=>{q.ell(8,8.5,5.4,4.6);q.clear(0,11,16,5)});s.part(P2,q=>q.rect(3,9,10,2),F);
+        s.part(MT,q=>{q.ell(5.5,9.5,2.2,2);q.ell(10.5,9.5,2.2,2)},F);s.part(AC,q=>{q.ell(5.5,9.5,1.1,1);q.ell(10.5,9.5,1.1,1)},F);
+        s.set(5,9,W);s.set(10,9,W);if(t>=3){s.set(8,3,AC);s.set(7,4,AC)}
       }else if(cls==="chrono"){
         /* Diadème / capuche temporelle à rayons */
         s.part(P1,q=>{q.ell(8,9,5,4);q.clear(0,11,16,5)});
@@ -143,6 +199,35 @@
         s.part(DK,q=>q.rect(6,3,4,11),F);
         s.part(AC,q=>{q.rect(7,4,2,8);q.rect(3,13,10,1)},F);
         if(t>=3){s.set(7,5,W);s.set(8,9,W)}
+      }else if(cls==="geo"){
+        /* Mante de lichen : étoffe terreuse couverte de mousse */
+        s.part(P1,q=>q.poly([[4,2],[11,2],[14,14],[2,14]]));s.part(P2,q=>{q.ell(5,6,1.6,1.2);q.ell(10,10,2,1.4);q.ell(6,12,1.4,1)},F);
+        s.part("#8a8892",q=>q.ell(8,3,1.4,1.2),F);s.set(8,3,AC);if(t>=3)s.part(AC,q=>q.rect(3,13,10,1),F);
+      }else if(cls==="runiste"){
+        /* Manteau runique à bande gravée */
+        s.part(P1,q=>q.poly([[4,2],[11,2],[14,14],[2,14]]));s.part(DK,q=>q.rect(7,3,2,11),F);
+        s.part(AC,q=>{q.px(7,5);q.px(8,8);q.px(7,11)},F);s.part(MT,q=>q.rect(4,2,8,1),F);if(t>=3)s.set(8,2,W);
+      }else if(cls==="pillard"){
+        /* Gilet de contrebande ouvert, boutons dorés */
+        s.part(P1,q=>{q.poly([[3,2],[7,2],[7,14],[2,14]]);q.poly([[9,2],[13,2],[14,14],[9,14]])});
+        s.part(DK,q=>{q.line(7,3,7,13);q.line(9,3,9,13)},F);s.part(GO,q=>{q.px(6,6);q.px(6,9);q.px(10,6);q.px(10,9)},F);
+        if(t>=3){s.set(4,3,AC);s.set(12,3,AC)}
+      }else if(cls==="ombre"){
+        /* Cape de nuit au bord déchiqueté */
+        s.part(P1,q=>q.poly([[4,2],[11,2],[14,13],[12,12],[10,14],[8,12],[6,14],[4,12],[2,13]]));
+        s.part(DK,q=>{q.line(6,4,5,12);q.line(10,4,11,12)},F);s.part(MT,q=>q.rect(5,2,6,1),F);s.set(8,3,AC);
+        if(t>=3){s.set(3,12,AC);s.set(13,12,AC)}
+      }else if(cls==="lame"){
+        /* Écharpe de danse : longue étoffe légère qui ondule */
+        s.part(P1,q=>{q.poly([[2,3],[8,2],[10,6],[6,8],[9,13],[5,14],[3,9],[5,6]])});
+        s.part(P2,q=>{q.line(3,4,8,3);q.line(6,9,8,13)},F);s.part(AC,q=>{q.px(5,14);q.px(9,12)},F);
+        if(t>=3){s.set(4,5,W);s.set(12,4,AC)}
+      }else if(cls==="alchi"){
+        /* Tablier de laboratoire en cuir, poche et taches de brûlure */
+        s.part(DK,q=>{q.line(5,1,6,4);q.line(10,1,9,4);q.line(5,1,10,1)},F);
+        s.part(P1,q=>{q.rect(5,4,6,4);q.poly([[3,8],[12,8],[13,14],[2,14]])});
+        s.part(DK,q=>{q.rect(2,8,1,2);q.rect(13,8,1,2)},F);s.part(P2,q=>q.rect(6,10,4,2),F);
+        s.part(AC,q=>{q.px(4,12);q.px(8,5);if(t>=2)q.rect(2,13,12,1)},F);
       }else if(cls==="berserk"){
         /* Fourrure de bête sauvage */
         s.part(P1,q=>q.poly([[4,3],[11,3],[14,13],[11,14],[8,12],[5,14],[2,13]]));
@@ -170,6 +255,34 @@
         s.part(GO,q=>{q.ell(8,8,5.4,5.4);q.clear(5,5,6,6)});
         s.part(P1,q=>q.ell(8,8,3.6,3.6));
         s.part(AC,q=>{q.line(8,8,8,5);q.line(8,8,11,8)},F);s.set(8,8,W);
+      }else if(cls==="geo"){
+        /* Pierre flottante entourée de petits éclats */
+        s.part("#8a8892",q=>q.poly([[4,5],[10,3],[13,8],[9,13],[4,11]]),{dk:.3});s.part(P1,q=>{q.line(6,6,9,5);q.px(10,9)},F);
+        s.part(AC,q=>{q.px(2,3);q.px(14,4);q.px(13,13)},F);if(t>=3)s.set(8,8,AC);
+      }else if(cls==="runiste"){
+        /* Tablette de pierre gravée d'un glyphe lumineux */
+        s.part("#9a9aa6",q=>{q.rect(4,2,8,12);q.clear(4,2,1,1);q.clear(11,2,1,1)},{dk:.3});s.part(P1,q=>q.rect(4,12,8,2),F);
+        s.part(AC,q=>{q.line(7,4,7,11);q.line(7,5,10,7);q.line(7,8,10,10)},F);if(t>=3){s.set(7,3,W);s.set(10,10,W)}
+      }else if(cls==="pillard"){
+        /* Bourse lestée pleine d'écus */
+        s.part(P1,q=>{q.ell(8,10,4.6,4.2);q.rect(6,4,4,3)});s.part(DK,q=>q.rect(5,6,6,1),F);
+        s.part(GO,q=>{q.px(7,3);q.px(9,3);q.px(8,2)},F);s.part(AC,q=>q.ell(8,10.5,1.6,1.6),F);s.set(7,10,W);
+        if(t>=3){s.set(3,13,GO);s.set(13,12,GO)}
+      }else if(cls==="ombre"){
+        /* Main-gauche : dague de parade à large garde */
+        s.part(MT,q=>{q.poly([[7,2],[9,2],[9,10],[8,12],[7,10]])},{dk:.3});s.set(8,3,W);
+        s.part(P1,q=>{q.rect(4,10,8,2);q.rect(7,12,2,3)},F);s.part(AC,q=>q.px(8,14),F);
+        if(t>=3){s.set(4,10,AC);s.set(11,10,AC)}
+      }else if(cls==="lame"){
+        /* Éventail d'acier déployé */
+        s.part(P1,q=>{q.ell(3,13,11,11);q.clear(0,0,3,16);q.clear(0,14,16,2)});
+        s.part(MT,q=>{q.line(3,13,3,3);q.line(3,13,8,4);q.line(3,13,12,7);q.line(3,13,13,12)},F);
+        s.part(AC,q=>q.rect(2,12,2,2),F);if(t>=3){s.set(7,3,W);s.set(13,9,AC)}
+      }else if(cls==="alchi"){
+        /* Grimoire des recettes, avec une fiole gravée sur la couverture */
+        s.part(P1,q=>q.rect(3,2,10,12));s.part(DK,q=>q.rect(3,2,2,12),F);s.part(MT,q=>{q.rect(12,6,1,4)},F);
+        s.part("#dfeef5",q=>{q.ell(8.5,9,2.3,2.2);q.rect(8,4,1,3)},F);s.part(AC,q=>q.rect(7,9,4,2),F);s.set(8,8,W);
+        if(t>=3){s.set(5,3,AC);s.set(11,13,AC)}
       }else if(cls==="peste"){
         /* Fiole-totem toxique */
         s.part(MT,q=>q.rect(6,2,4,3));s.part("#d8eef5",q=>q.ell(8,9.5,4.4,4.2),{lt:.5});
@@ -1262,4 +1375,23 @@
   function petFrames(col,anim){pet(col);const k="pe:"+col;return framesOf(k,SPR[k],anim,true)}
   /* outils de dessin pour le monde en bandeau (js/monde.js) */
   PX.kit={Spr,prop,rng,rgb,mix,TH,LIGHT,DARK,INK};
-  Object.assign(PX,{plant,fish,bkey,fam,famFrames,pickup,item,res,drop,key,potion,pet,petFrames,ground:id=>(TH[id]||TH.prairie).g[0]})})();
+  /* Obélisque du Géomancien : son style suit l'arme portée (couleurs et palier du monde de l'objet) ;
+     sans arme, une simple pierre levée fissurée et moussue */
+  function obelisk(w){const th=w&&w.th,t=th?(th.tier||0):-1,k="ob:"+(w?w.z+":"+(w.boss?1:0):"none");if(cache[k])return cache[k];
+    const s=new Spr(16,34,0,2),F={flat:1};
+    const body=th?mix(th.pri,"#8a8892",.55):"#7a7882",lt=mix(body,"#ffffff",.32),dk=mix(body,DARK,.38),acc=th?th.acc:"#c8c070",met=th?th.met:"#9a9aa6";
+    s.part(body,q=>q.poly([[4,8],[11,8],[12,30],[3,30]]),{dk:.3});
+    s.part(lt,q=>q.poly([[4,8],[6,8],[5,30],[3,30]]),F);s.part(dk,q=>q.poly([[10,8],[11,8],[12,30],[10,30]]),F);
+    s.part(th?mix(body,DARK,.15):body,q=>q.poly([[4,8],[7.5,2],[11,8]]),{dk:.25});
+    s.part(dk,q=>q.rect(2,29,12,2),F);
+    if(!th){s.part("#5a7a3a",q=>{q.px(4,26);q.px(5,27);q.px(10,24);q.px(4,15)},F);s.part(dk,q=>{q.line(8,12,7,16);q.line(7,16,8,19)},F)}
+    else{
+      /* runes gravées qui luisent : plus nombreuses selon le palier du monde */
+      s.part(acc,q=>{q.line(7,11,7,14);q.px(8,12);if(t>=1){q.line(6,17,9,17);q.px(7,18);q.px(8,19)}if(t>=2){q.line(7,22,7,26);q.px(6,23);q.px(8,25)}},F);
+      s.part(met,q=>{q.rect(3,8,9,1);if(t>=2)q.rect(3,20,9,1)},F);
+      if(t>=3){s.part(acc,q=>q.poly([[6,2],[9,2],[7.5,-1]]),{lt:.5});s.set(7,0,"#ffffff")}
+      if(w.boss){s.part("#ffd84a",q=>{q.px(3,8);q.px(11,8)},F)}
+      if(t>=4){s.part(acc,q=>{q.px(1,12);q.px(14,16);q.px(1,22);q.px(14,7)},F)}
+    }
+    s.outline();return cache[k]=s.url()}
+  Object.assign(PX,{obelisk,plant,fish,bkey,fam,famFrames,pickup,item,res,drop,key,potion,pet,petFrames,ground:id=>(TH[id]||TH.prairie).g[0]})})();

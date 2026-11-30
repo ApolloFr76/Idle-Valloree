@@ -64,7 +64,7 @@ const lvlCrit=l=>1+Math.floor(l/12);
 /* Bonus de panoplie :
    - Panoplies de classe (8 pièces) : paliers à 2, 4, 6 et 8 pièces + un bonus signature de classe à 4 pièces actif uniquement pour cette classe.
    - Panoplies de boss (4 pièces : cape, ceinture, amulette, anneau) : rentables pour toutes les classes ; combinées à 4 pièces de classe, elles forment le meilleur équipement de chaque zone. */
-const CLS_KEYS=["guerrier","archer","mage","gardien","peste","chrono","berserk","invoc"];
+const CLS_KEYS=["guerrier","archer","mage","gardien","peste","chrono","berserk","invoc","alchi","lame","ombre","pillard","runiste","geo"];
 const VIS_SLOTS=["coiffe","cape","arme","bouclier","ceinture","bottes"];
 const BOSS_SLOTS=["cape","ceinture","amulette","anneau"];
 const ZONE_STYLE=[
@@ -106,6 +106,24 @@ const CLS_GEAR={
   invoc:{set:"de l'Invocateur",el:"feu",names:{coiffe:"Capuche rituelle",cape:"Robe d'ombre",amulette:"Sceau d'esprit",anneau:"Anneau de pacte",bottes:"Chaussons spectraux",arme:"Bâton d'âme",ceinture:"Cordon rituel",bouclier:"Grimoire lié"},
     st:{coiffe:{sagesse:.65,vit:.4},cape:{sagesse:.6,puissance:.4},amulette:{sagesse:.6,feu:.45},anneau:{sagesse:.55,puissance:.5,crit:.9},bottes:{sagesse:.55,prospection:.45},arme:{dmg:.22,sagesse:.65,feu:.45},ceinture:{sagesse:.6,vit:.45},bouclier:{sagesse:.7,puissance:.45}},
     clsBonus:z=>({pctAlly:Math.round(35*(1+z/4)),sagesse:Math.round(10*(budget(z)/budget(0)))})},
+  alchi:{set:"de l'Alchimiste",el:"feu",names:{coiffe:"Bonnet à lunettes",cape:"Tablier de laboratoire",amulette:"Pendentif-cornue",anneau:"Bague d'ambre",bottes:"Sabots de laboratoire",arme:"Sceptre-alambic",ceinture:"Ceinture à fioles",bouclier:"Grimoire des recettes"},
+    st:{coiffe:{sagesse:.55,brulure:.5},cape:{vit:.45,brulure:.55},amulette:{feu:.5,brulure:.6},anneau:{puissance:.5,brulure:.55,crit:.9},bottes:{agi:.5,brulure:.45},arme:{dmg:.22,feu:.5,brulure:.75},ceinture:{vit:.45,sagesse:.45,brulure:.4},bouclier:{sagesse:.5,vit:.45,brulure:.5}},
+    clsBonus:z=>({pctDot:Math.round(24*(1+z/4)),brulure:Math.round(18*(budget(z)/budget(0)))})},
+  lame:{set:"de la Lame-danseuse",el:"air",names:{coiffe:"Bandeau de soie",cape:"Écharpe de danse",amulette:"Pendentif-grelot",anneau:"Anneau de cadence",bottes:"Chaussons de danse",arme:"Lames jumelles",ceinture:"Ceinture à rubans",bouclier:"Éventail d'acier"},
+    st:{coiffe:{agi:.65,air:.35},cape:{agi:.6,saignement:.4},amulette:{air:.55,agi:.45},anneau:{agi:.5,crit:1.3},bottes:{agi:.75,vit:.35},arme:{dmg:.3,air:.5,saignement:.3},ceinture:{agi:.55,puissance:.35},bouclier:{agi:.6,vit:.4}},
+    clsBonus:z=>({pctSpd:Math.round(12*(1+z/4)),saignement:Math.round(18*(budget(z)/budget(0)))})},
+  ombre:{set:"de l'Ombre",el:"air",names:{coiffe:"Capuche d'ombre",cape:"Cape de nuit",amulette:"Croc d'ébène",anneau:"Anneau du silence",bottes:"Bottes feutrées",arme:"Dague courbe",ceinture:"Ceinture à lames",bouclier:"Main-gauche"},
+    st:{coiffe:{agi:.6,air:.4},cape:{agi:.55,poison:.45},amulette:{air:.55,agi:.45},anneau:{agi:.45,crit:1.4},bottes:{agi:.7,vit:.3},arme:{dmg:.3,air:.5,poison:.3},ceinture:{agi:.5,puissance:.4},bouclier:{agi:.6,vit:.4}},
+    clsBonus:z=>({crit:5+Math.floor(z*1.1),pctDmg:Math.round(10*(1+z/4))})},
+  pillard:{set:"du Pillard",el:"terre",names:{coiffe:"Chapeau de pillard",cape:"Gilet de contrebande",amulette:"Médaillon volé",anneau:"Chevalière dérobée",bottes:"Bottes de pont",arme:"Coutelas",ceinture:"Ceinture à bourses",bouclier:"Bourse lestée"},
+    st:{coiffe:{vit:.6,terre:.4},cape:{agi:.45,puissance:.45},amulette:{terre:.6,agi:.4},anneau:{puissance:.6,crit:1},bottes:{agi:.5,vit:.45},arme:{dmg:.3,terre:.55},ceinture:{vit:.5,puissance:.45},bouclier:{vit:.6,terre:.35}},
+    clsBonus:z=>({pctEcus:Math.round(20*(1+z/4)),crit:3+Math.floor(z*.6),prospection:Math.round(Math.round(budget(z)*.5)*1.15)})},   /* Prospection : un trophée de Prospection du même monde + 15 % */
+  runiste:{set:"du Runiste",el:"eau",names:{coiffe:"Diadème gravé",cape:"Manteau runique",amulette:"Pierre de rune",anneau:"Anneau scellé",bottes:"Bottes à glyphes",arme:"Burin-sceptre",ceinture:"Ceinture de tablettes",bouclier:"Tablette de rune"},
+    st:{coiffe:{sagesse:.65,eau:.35},cape:{sagesse:.55,agi:.45},amulette:{eau:.55,sagesse:.55},anneau:{sagesse:.5,agi:.4,crit:1},bottes:{agi:.6,sagesse:.45},arme:{dmg:.28,eau:.55},ceinture:{sagesse:.6,puissance:.35},bouclier:{sagesse:.6,eau:.4}},
+    clsBonus:z=>({pctDmg:Math.round(12*(1+z/4))})},
+  geo:{set:"du Géomancien",el:"terre",names:{coiffe:"Capuche de pierre",cape:"Mante de lichen",amulette:"Cristal de roche",anneau:"Anneau de basalte",bottes:"Bottes d'ardoise",arme:"Bâton-menhir",ceinture:"Ceinture de galets",bouclier:"Pierre flottante"},
+    st:{coiffe:{vit:.7,terre:.35},cape:{vit:.5,puissance:.45},amulette:{terre:.6,vit:.4},anneau:{puissance:.6,crit:.9},bottes:{vit:.5,agi:.45},arme:{dmg:.28,terre:.55},ceinture:{vit:.6,puissance:.4},bouclier:{vit:.7,saignement:.35}},
+    clsBonus:z=>({pctDmg:Math.round(14*(1+z/4)),pctDef:Math.min(20,6+z)})},
 };
 const BOSS_GEAR={
   names:{cape:"Cape souveraine",ceinture:"Ceinture souveraine",amulette:"Amulette souveraine",anneau:"Anneau souverain"},
@@ -192,6 +210,10 @@ ZONES.forEach((z,zi)=>{
         const k=k0==="EL"?cg.el:k0;
         stats[k]=k==="crit"?Math.max(1,Math.round(lvlCrit(cLvl)*w*mult)):Math.max(1,Math.round(lvlBudget(cLvl)*w*mult));
       });
+      /* Gardien : son ensemble donne aussi de l'Agilité (13 % de sa Vitalité), sinon il n'attaque qu'une fois toutes les 1,3 s */
+      if(cls==="gardien"&&stats.vit)stats.agi=(stats.agi||0)+Math.round(stats.vit*.13);
+      /* Invocateur : même chose, à partir de sa Sagesse */
+      if(cls==="invoc"&&stats.sagesse)stats.agi=(stats.agi||0)+Math.round(stats.sagesse*.13);
       if(EL_DOT[cg.el]&&!stats[EL_DOT[cg.el]]&&cls!=="invoc")stats[EL_DOT[cg.el]]=Math.max(1,Math.round(lvlBudget(cLvl)*.2*mult));
       const mSec=z.mons[(ci+1+(si%2))%z.mons.length];
       const recipe=[[mMain.drop[0],4+3*zi],[mSec.drop[0],Math.max(1,1+zi)],[PROFS[sl.g].res[zi][0],4+3*zi]];

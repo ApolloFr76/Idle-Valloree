@@ -75,7 +75,7 @@ const FX=(()=>{
 function kill(){
   if(fx){FX.death(MON[S.mon.id].boss);if(!MONDE.coins(MON[S.mon.id].boss?10:1+(Math.random()*3|0)))VIE.coinFly();if(MON[S.mon.id].boss)VIE.cheer()}
   if(S.mon.shiny){inc("shinies");log(`Monstre brillant vaincu : ${MON[S.mon.id].name} !`,"g")}
-  const m=S.mon,d=MON[m.id],st=stats(),mode=S.mode,xp=Math.round(m.xp*st.xpM),ec=gainEcus(m.ecus*(1+st.pctEcus/100)*(.8+Math.random()*.4)*(1+(st.pros-1)/2)*(evOn("heure")?2:1));
+  const m=S.mon,d=MON[m.id],st=stats(),mode=S.mode,xp=Math.round(m.xp*st.xpM),ec=gainEcus(m.ecus*(1+st.pctEcus/100)*(.8+Math.random()*.4)*(1+(st.pros-1)/2)*(evOn("heure")?2:1)*lootMult()*(S.heist||1));if(S.heist){if(fx)floatNum("Grand casse !","crit");S.heist=0}
   S.kills++;S.best[m.id]=(S.best[m.id]||0)+1;dirty=true;let dropTxt="";qProg("kill",m.id);qProg("killEl",d.el);
   if(d.boss&&mode!=="tour"){const n=addRes(d.drop[0],1+(Math.random()<(st.pros-1)/4?1:0));if(n)dropTxt=`, ${n>1?n+"× ":""}${d.drop[1]}`;
     {const nb=addRes(d.bres[0],(mode==="donjon"?2:1)+(Math.random()<Math.min(.9,(st.pros-1)/3)?1:0));if(nb)dropTxt+=`, ${nb>1?nb+"× ":""}${d.bres[1]}`}
@@ -106,10 +106,21 @@ function cast(sp,auto){
     if(f.t==="hit"){const r=roll(f.m*sm,st);if(dl)setTimeout(()=>{if(S.mon&&S.ko<=0)hitMon(r,"spell")},dl);else hitMon(r,"spell")}
     if(f.t==="dot"&&f.k){const n=f.n;if(dl)setTimeout(()=>addDot(f.k,n),dl);else addDot(f.k,n)}
     else if(f.t==="dot")S.dots.push({m:f.m*sm,until:S.time+f.d,acc:0});
-    if(f.t==="summon"){S.summ=(S.summ||[]).filter(x=>x.until>S.time);for(let k=0;k<f.n;k++)S.summ.push({until:S.time+f.d,m:f.m*sm});if(fx&&typeof ANIM.summon==="function")ANIM.summon(f.n,f.d)}
+    if(f.t==="summon"){S.summ=(S.summ||[]).filter(x=>x.until>S.time);for(let k=0;k<f.n;k++)S.summ.push({until:S.time+f.d,m:f.m*sm*spiritF()});if(fx&&typeof ANIM.summon==="function")ANIM.summon(f.n,f.d)}
     if(f.t==="multi")for(let k=0;k<f.n;k++)setTimeout(()=>{if(S.mon&&S.ko<=0)hitMon(roll(f.m*sm,stats()),"spell")},(dl||0)+k*f.gap);
     if(f.t==="echo"){const go=()=>{const t=S.time,v=ECHO.filter(e=>e[0]>=t-f.s).reduce((a,e)=>a+e[1],0);if(v>0){hitMon({v:Math.round(v),crit:false,r:0},"spell");if(fx)floatNum("Écho !","crit")}};if(dl)setTimeout(go,dl);else go()}
     if(f.t==="purge"){const go=()=>{const v=purgeDots(f.m);if(fx&&v>0)floatNum("Purge !","crit")};if(dl)setTimeout(go,dl);else go()}
+    if(f.t==="brew")brewFree(f.p);
+    /* combo apporté par un sort (Pas de lame, même en lancement automatique) : jamais au-delà de f.cap (80),
+       le reste du combo se gagne en cliquant. */
+    if(f.t==="combo"&&(S.combo||0)<f.cap){S.combo=Math.min(f.cap,comboMax(),(S.combo||0)+f.n);S.comboT=Math.max(S.comboT||0,1.5);mx("maxCombo",Math.floor(S.combo))}
+    if(f.t==="tempo")S.comboT=Math.max(S.comboT||0,f.d);
+    if(f.t==="loot"){const g=gainEcus(farmGold(f.s)*lootMult());if(fx&&g>0)floatNum("+"+fmt(g)+" écus","gold")}
+    if(f.t==="heist")S.heist=f.m;
+    if(f.t==="obel"){S.obel=(S.obel||[]).filter(x=>x.until>S.time);S.obel.push({until:S.time+f.d,m:f.m*sm});while(S.obel.length>f.max)S.obel.shift();if(fx&&typeof ANIM.obel==="function")ANIM.obel(S.obel.length)}
+    if(f.t==="quake"){const n=(S.obel||[]).filter(x=>x.until>S.time).length,r=roll(f.m*sm*Math.max(.5,n),st);if(dl)setTimeout(()=>{if(S.mon&&S.ko<=0)hitMon(r,"spell")},dl);else hitMon(r,"spell")}
+    if(f.t==="seal"){const tgt=S.mon,r=roll(f.m*sm,st);setTimeout(()=>{if(S.mon&&S.mon===tgt&&S.ko<=0){hitMon(r,"spell");if(fx&&typeof ANIM.seal==="function")ANIM.seal()}},f.d*1000)}
+    if(f.t==="final"){const c=Math.floor(S.combo||0),r=roll((f.m+f.per*c)*sm,st);S.combo=0;S.comboT=0;const go=()=>{if(S.mon&&S.ko<=0)hitMon(r,"spell")};if(dl)setTimeout(go,dl);else go()}
     if(f.t==="heal"){const h=Math.round(st.maxHp*f.p);S.hp=Math.min(st.maxHp,S.hp+h);if(fx){floatNum("+"+fmt(h),"heal");FX.heal()}}
     if(f.t==="buff")pkBuff(f.k,f.v,f.d,sp.name);
   });
