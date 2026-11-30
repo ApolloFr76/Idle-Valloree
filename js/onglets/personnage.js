@@ -3,7 +3,8 @@ let allocN=100;   /* nombre de points ajoutés par le bouton « +N » (champ en 
 function pPerso(){
   const st=stats(),C=CLASSES[S.cls],need=xpNeed(S.lvl);
   let h=`<div class="sheet"><div class="shead">${myBadge(56)}<div><h2>${esc(S.name)}</h2><div class="muted">${C.name}, niveau ${S.lvl}</div></div></div>
-  <div class="ptabs"><button class="ptab${ptab==="resume"?" on":""}" data-a="ptab" data-t="resume">Résumé</button><button class="ptab${ptab==="details"?" on":""}" data-a="ptab" data-t="details">Détails</button><button class="ptab${ptab==="stats"?" on":""}" data-a="ptab" data-t="stats">Statistiques</button></div>`;
+  <div class="ptabs"><button class="ptab${ptab==="resume"?" on":""}" data-a="ptab" data-t="resume">Résumé</button><button class="ptab${ptab==="details"?" on":""}" data-a="ptab" data-t="details">Détails</button><button class="ptab${ptab==="stats"?" on":""}" data-a="ptab" data-t="stats">Statistiques</button><button class="ptab${ptab==="classe"?" on":""}" data-a="ptab" data-t="classe">Classe</button></div>`;
+  if(ptab==="classe")return h+pClasse()+`</div>`;
   /* Statistiques à vie (S.st, gardées au passage Oméga), rangées par thème */
   if(ptab==="stats"){const T=S.st,n=k=>fmt(T[k]||0),t=Math.floor(T.time||0),hh=Math.floor(t/3600),mm=Math.floor(t%3600/60),born=S.born?new Date(S.born):null;
     const G=[["Partie",[["Commencée le",born?born.toLocaleDateString("fr-FR"):"—"],["Temps de jeu",`${hh} h ${mm} min`],["Passages Oméga",fmt(S.prest||0)],["Éclats Oméga gagnés",fmt(S.soulsTotal||0)],["Niveau le plus haut",fmt(Math.max(S.lvl,T.maxLvl||0))],["Succès",`${fmt(Object.keys(S.ach||{}).length)} / ${ACH.length}`]]],
@@ -58,3 +59,13 @@ function histChart(P,k,name,lg){const W=300,H=92,pl=4,pr=4,pt=16,pb=16,f=v=>lg?M
     <line class="hbase" x1="${pl}" x2="${W-pr}" y1="${H-pb}" y2="${H-pb}"></line><path d="${d}"></path>${hit}</svg><div class="hfoot small muted"><span>${P.length>1?dt(P[0].t):""}</span><span>maintenant</span></div></div>`}
 function histHTML(){const P=(Array.isArray(S.hist)?S.hist:[]).filter(p=>Date.now()-p.t<=HIST_KEEP).concat([histNow()]);
   return`<div class="sec hist"><h3>Progression · 7 derniers jours</h3>${P.length<3?`<p class="small muted">La courbe se remplit au fil du jeu : un relevé par heure, gardé 7 jours.</p>`:""}<div class="hgrid">${HIST_C.map(([k,n,lg])=>histChart(P,k,n,lg)).join("")}</div><p class="small muted">Survolez une courbe pour voir les valeurs. Échelle logarithmique pour les éclats et les dégâts.</p></div>`}
+
+/* Personnage › Classe : changer de classe selon la règle du moment (clsRule, succes.js) */
+let clsView=null;   /* classe affichée dans la fiche de Personnage › Classe (par défaut la classe actuelle) */
+function pClasse(){const r=clsRule(),C=CLASSES[S.cls];if(!CLASSES[clsView])clsView=S.cls;const v=clsView,V=CLASSES[v];
+  const rules=`<ul class="small muted clsrules"><li>Sans passage Oméga : gratuit et illimité avant le niveau ${CLS_FREE_LVL}, puis un seul changement gratuit jusqu'au niveau ${CLS_ONCE_LVL}.</li><li>Sinon (après le niveau ${CLS_ONCE_LVL}, changement gratuit déjà utilisé, ou après un passage Oméga) : 5 éclats Oméga, +5 à chaque changement.</li><li>Le code cadeau « Classe » offre un changement gratuit, à n'importe quel niveau.</li></ul>`;
+  const foot=v===S.cls?`<p class="small muted" style="margin:0">C'est votre classe actuelle. Choisissez une autre classe dans la grille pour la découvrir.</p>`
+    :`<button class="btn pri" data-a="clsSwap" data-k="${v}" ${r.ok?"":"disabled"}>Devenir ${V.name}${r.kind==="souls"?` · ${r.cost} éclats`:r.ok?" · gratuit":""}</button>${r.ok?"":`<span class="small muted">${r.kind==="souls"?`Il vous faut ${r.cost} éclats Oméga (vous en avez ${fmt(S.souls||0)}).`:"Changement indisponible pour le moment."}</span>`}`;
+  return`<div class="sec"><h3>Changer de classe</h3><p class="small" style="margin:0 0 6px">Classe actuelle : <b>${C.name}</b>. Vous gardez votre niveau, vos objets et vos points répartis.</p>
+    <p class="clsnow ${r.ok?"ok":"ko"}"><b>${esc(r.txt)}</b></p>${rules}
+    ${clsBoard(v,"clsView",foot,S.cls)}</div>`}
