@@ -985,13 +985,13 @@ test("28. Class change rules (free < 200, once 200-500, otherwise souls) and one
     S.souls = 5; swapCls("mage"); if (S.cls !== "mage" || S.souls !== 0) throw new Error("After level 500 without Omega, 5 souls should be enough");
     S = fresh(); S.cls = "guerrier"; S.lvl = 600; S.prest = 1; S.souls = 4; swapCls("mage"); if (S.cls !== "guerrier") throw new Error("After Omega a change costs souls");
     S.souls = 5; swapCls("mage"); if (S.cls !== "mage" || S.souls !== 0 || clsCost() !== 10) throw new Error("Omega change should cost 5 then 10");
-    // code « Classe » : une seule fois, même après une nouvelle partie dans le même navigateur
+    // code « Classe » : une seule fois par sauvegarde (il revient si on recharge une sauvegarde d'avant)
     try { localStorage.removeItem(CODES_KEY) } catch (e) {}
     S = fresh(); S.cls = "guerrier"; S.lvl = 900; useCode("Classe");
-    if (S.clsToken !== 1 || !S.codesUsed[codeHash("Classe")]) throw new Error("Code Classe should give one token and be recorded");
-    useCode("classe"); if (S.clsToken !== 1) throw new Error("Code Classe must work only once");
-    S = fresh(); S.cls = "guerrier"; useCode("CLASSE");
-    if (typeof localStorage !== "undefined" && localStorage.setItem && S.clsToken) throw new Error("Code Classe must not come back after a new game in the same browser");
+    if (S.clsToken !== 3 || !S.codesUsed[codeHash("Classe")]) throw new Error("Code Classe should give 3 tokens and be recorded");
+    useCode("classe"); if (S.clsToken !== 3) throw new Error("Code Classe must work only once");
+    const old = JSON.parse(JSON.stringify(S)); old.codesUsed = {}; old.clsToken = 0; S = old; useCode("CLASSE");
+    if (S.clsToken !== 3) throw new Error("Code Classe should be available again with a save from before it was used");
   }`, ctx);
 });
 
