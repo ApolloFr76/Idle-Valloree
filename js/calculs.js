@@ -5,6 +5,8 @@
 /* Classes agiles (multiplicateur d'esquive > 1 : Archer, Lame-danseuse, Ombre) : l'esquive au-delà de 60 % accélère les attaques,
    au-delà du plafond habituel de 0,3 s, à partir du niveau P2_LVL (200). Bonus = DODGE_SPD_K × surplus, au plus +DODGE_SPD_MAX ; second plafond : jamais moins de ATK_MIN s entre deux coups, élixirs compris. */
 const DODGE_CAP=.6,DODGE_SPD_K=.6,DODGE_SPD_MAX=.5,ATK_MIN=.15,DODGE_SPD_RAMP=800;   /* le bonus monte de 0 au niveau 200 à son plein effet au niveau 1000 */
+/* Bonus de dégâts commun à toutes les classes (rythme général du jeu) */
+const GLOBAL_DMG=1.2;
 const CRIT_OVER_K=1;
 /* Dégâts sur la durée : ils ne font jamais de coup critique, mais profitent d'une part (DOT_CRIT) du bonus moyen des critiques du héros */
 const DOT_CRIT=.1;
@@ -30,7 +32,7 @@ function stats(){
   s.el="neutre";let best=0;["feu","eau","terre","air"].forEach(e=>{if(s[e]>best){best=s[e];s.el=e}});
   s.elPow=(s.el==="neutre"?0:s[s.el])+s.puissance;
   if(C.rage&&s.maxHp>0)bd*=1+C.rage*Math.max(0,Math.min(1,1-S.hp/s.maxHp));   /* Berserker : ×(1 + 2 × PV perdus) */
-  s.hit=(5+S.lvl*1.5+s.dmg)*(1+s.elPow/100)*bd*C.dmgMult*(P.dmg||1)*(P.gold?1+goldDmg()/100:1)*(C.bastion?1+C.bastion*Math.max(0,Math.log10(s.maxHp/1e4)):1)*(C.comboDmg?1+comboK()*(S.combo||0):1)*(C.runeK?1+C.runeK*runeE()*(S.buffs.some(b=>b.k==="rune")?2:1):1)*(C.lateDmg?1+C.lateDmg[0]*Math.min(1,Math.max(0,S.lvl-1)/C.lateDmg[1]):1)*(C.earlyDmg?1+C.earlyDmg[0]*Math.max(0,1-Math.max(0,S.lvl-1)/C.earlyDmg[1]):1)*(1+s.pctDmg/100)*(1+towerPct(S.tower?.best||0)/100)*(1+talV("t_force")/100)*arbDmgMult(s)*(1+soulBonus()/100)*(1+.01*achN())*(S.ev&&EVENTS.find(e=>e.id===S.ev.id)?.el===s.el?1.3:1);
+  s.hit=(5+S.lvl*1.5+s.dmg)*(1+s.elPow/100)*bd*GLOBAL_DMG*C.dmgMult*(P.dmg||1)*(P.gold?1+goldDmg()/100:1)*(C.bastion?1+C.bastion*Math.max(0,Math.log10(s.maxHp/1e4)):1)*(C.comboDmg?1+comboK()*(S.combo||0):1)*(C.runeK?1+C.runeK*runeE()*(S.buffs.some(b=>b.k==="rune")?2:1):1)*(C.lateDmg?1+C.lateDmg[0]*Math.min(1,Math.max(0,S.lvl-1)/C.lateDmg[1]):1)*(C.earlyDmg?1+C.earlyDmg[0]*Math.max(0,1-Math.max(0,S.lvl-1)/C.earlyDmg[1]):1)*(1+s.pctDmg/100)*(1+towerPct(S.tower?.best||0)/100)*(1+talV("t_force")/100)*arbDmgMult(s)*(1+soulBonus()/100)*(1+.01*achN())*(S.ev&&EVENTS.find(e=>e.id===S.ev.id)?.el===s.el?1.3:1);
   s.spellMult=(C.spellMult||1)*(1+s.pctSpell/100);
   s.leech=(C.leech||0)+(P.leech||0)+s.pctLeech/100;
   /* DoT : chance d'en poser à chaque coup (stat / (stat + 400), 50 % max) et dégâts par charge et par seconde */

@@ -14,6 +14,7 @@ const UPDATE_LOGS=[
     "Équilibrage des classes : Druide +35 % de dégâts sur la durée ; Alchimiste +33 % de dégâts sur la durée ; Pillard et Géomancien un peu plus de dégâts ; Berserker : son passif Soif de sang donne +1 % de vol de vie (au lieu de +5 %).",
     "Le critique récupéré au-delà de 200 % monte lui aussi progressivement, du niveau 200 au niveau 1000 : les classes agiles ne prennent plus une avance excessive vers le niveau 500.",
     "Druide : ses coups directs font 90 % des dégâts normaux au lieu de 75 %. Gardien : nouveau bonus « Jeune rempart », +30 % de dégâts au début de la partie, qui s'efface jusqu'au niveau 1000 (le temps que Bastion prenne le relais).",
+    "Toutes les classes font 20 % de dégâts en plus (coups, sorts, dégâts sur la durée, esprits et obélisques), pour accélérer le rythme des combats.",
     "Inventaire : chaque tenue a maintenant un bouton « Supprimer » (un second clic confirme). Les objets restent dans le sac, mais ne sont plus protégés de la vente.",
     "Correction : un code cadeau utilisé restait marqué « déjà utilisé » quand on revenait à une sauvegarde d'avant son utilisation. Il suit maintenant la sauvegarde chargée.",
     "Correction : l'Écho du Chronomancien ne rejoue plus les Échos précédents. Avec des recharges très courtes, chaque Écho contenait le précédent et les dégâts grossissaient sans limite.",
