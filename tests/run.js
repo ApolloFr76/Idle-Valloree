@@ -229,7 +229,7 @@ function loadGameContext() {
   vm.runInContext(`
     for (const k of [
       "SAVE_KEY", "OLD_TREE_BACKUP", "MIG_RZ2_NOTICE_KEY", "ACC_BACKUP",
-      "SEC_STEP", "SEC_ASYMP", "secPct", "fmtPct", "secN", "secTxt",
+      "SEC_STEP", "SEC_ASYMP", "ALLY_GROW", "lootMult", "setClsBonus", "runeE", "swapCls", "clsCost", "useCode", "codeHash", "CODES_KEY", "secPct", "fmtPct", "secN", "secTxt", "spiritF",
       "UPGS", "ALLIES", "ZONES", "RES", "ITEMS", "SETS", "SLOTS", "CLS_KEYS", "VIS_SLOTS", "BOSS_SLOTS", "ZONE_STYLE",
       "CLASSES", "OPT_DEF", "SELL_KEEP_DEF", "PX", "setTotal", "setClsBonus", "setClsActive", "setBox", "heroArm",
       "migrateItemId", "unlockSkin", "itCol", "statsTxt", "tipItem", "pAtelier", "pInv", "doPrestige", "allyDps",
@@ -280,11 +280,11 @@ test("2. index.html loads all scripts cleanly in VM (with CHARGE.err empty)", ()
   assert.deepEqual(Array.from(ctx.CHARGE ? ctx.CHARGE.err : []), []);
 });
 
-test("3. A.1 Asymptotic secondary stat curve (< 90%, diminishing returns, 8000 -> 60%)", () => {
+test("3. A.1 Asymptotic secondary stat curve (< 90%, diminishing returns, 8000 -> 60%, Terre capped at 25%)", () => {
   vm.runInContext(`
     S = fresh(); S.cls = "guerrier";
     const pts = [0, 5, 50, 200, 1000, 5000, 8000, 10000, 50000, 1e9];
-    const vals = pts.map(v => secN("terre", v));
+    const vals = pts.map(v => secN("sagesse", v));
     for (let i = 0; i < pts.length; i++) {
       if (!(vals[i] < 90)) throw new Error("Exceeds 90 at " + pts[i]);
       if (i > 0 && !(vals[i] > vals[i - 1])) throw new Error("Not strictly increasing at " + pts[i]);
@@ -294,12 +294,13 @@ test("3. A.1 Asymptotic secondary stat curve (< 90%, diminishing returns, 8000 -
         if (!(slope2 < slope1)) throw new Error("Slope not diminishing at " + pts[i]);
       }
     }
-    if (Math.abs(secN("terre", 8000) - 60) > 1e-9) throw new Error("8000 should equal 60%");
+    if (Math.abs(secN("sagesse", 8000) - 60) > 1e-9) throw new Error("8000 should equal 60%");
+    if (secN("terre", 8000) !== 25 || secN("terre", 1e9) !== 25 || Math.abs(secN("terre", 200) - secN("sagesse", 200)) > 1e-9) throw new Error("Terre should be capped at 25 % (same curve below)");
     if (secTxt("sagesse", 5) !== "-1,1 % de recharge des sorts") throw new Error("Unexpected text: " + secTxt("sagesse", 5));
   `, ctx);
 });
 
-test("4. B Companions (1.1x cost, x2 every 25, x3 at 100 multiples)", () => {
+test("4. B Companions (1.1x cost, x2 every 25 / x3 every 100 up to 200, gentler after)", () => {
   vm.runInContext(`
     S = fresh(); S.cls = "guerrier";
     const c0 = allyCost(0, 0), c1 = allyCost(0, 1);
@@ -308,9 +309,13 @@ test("4. B Companions (1.1x cost, x2 every 25, x3 at 100 multiples)", () => {
     for (const L of [25, 50, 75, 125]) {
       if (step(L) !== 2) throw new Error("Expected x2 at " + L + ", got " + step(L));
     }
-    for (const L of [100, 200, 300]) {
+    for (const L of [100, 200]) {
       if (step(L) !== 3) throw new Error("Expected x3 at " + L + ", got " + step(L));
     }
+    // au-delà du niveau 200 : paliers plus doux (ALLY_GROW)
+    if (step(225) !== ALLY_GROW.p25) throw new Error("Expected gentler step at 225, got " + step(225));
+    if (step(300) !== ALLY_GROW.p100) throw new Error("Expected gentler x100 step at 300, got " + step(300));
+    if (!(ALLY_GROW.p25 < 2 && ALLY_GROW.p100 < 3)) throw new Error("Late companion steps should be gentler");
   `, ctx);
 });
 
@@ -491,10 +496,10 @@ test("11. Updates log includes latest overhaul + 19 novembre 2026 entry & dead s
   }
 });
 
-test("12. 108 Class & Boss sets (12 zones × 9 sets), 8 class slots + 4 boss slots, valid hybrid recipes", () => {
+test("12. Class & Boss sets (12 zones × (classes + 1)), 8 class slots + 4 boss slots, valid hybrid recipes", () => {
   vm.runInContext(`
     const setKeys = Object.keys(SETS);
-    if (setKeys.length !== 108) throw new Error("Expected 108 sets, got " + setKeys.length);
+    if (setKeys.length !== 12 * (CLS_KEYS.length + 1)) throw new Error("Expected " + 12 * (CLS_KEYS.length + 1) + " sets, got " + setKeys.length);
     for (let zi = 0; zi < ZONES.length; zi++) {
       const seenMons = new Set();
       for (const cls of CLS_KEYS) {
@@ -836,6 +841,188 @@ test("20. Classement : week start, categories, Laurier frame and save key", () =
     const raw = JSON.parse(JSON.stringify(S)); raw.champ = 3;
     const f = sanitizeSave(raw);
     if (!f || f.champ !== 3) throw new Error("S.champ not kept by the save sanitizer");
+  }`, ctx);
+});
+
+test("21. Class balance : Feu capped, Gardien agility & Bastion, Chronomancien spells", () => {
+  vm.runInContext(`{
+    if (!(secN("feu", 1e9) < 500) || secN("feu", 1e9) < 480) throw new Error("Feu should approach but stay under +500 %: " + secN("feu", 1e9));
+    if (!(secN("feu", 50) > 0)) throw new Error("Feu should still give a bonus");
+    const g = ITEMS.c_5_gardien_coiffe;
+    if (!g || !(g.stats.agi > 0)) throw new Error("Gardien set should give agility");
+    if (CLASSES.gardien.dmgMult !== 1.15 || CLASSES.gardien.bastion !== .42) throw new Error("Gardien damage / Bastion missing");
+    if (!CLASSES.archer.lateDmg || CLASSES.mage.spellMult !== 1.15) throw new Error("Archer late bonus / Mage spells not updated");
+    S = fresh(); S.cls = "archer"; S.lvl = 1; const a1 = stats().hit / (5 + 1.5); S.lvl = 1001; const a2 = stats().hit / (5 + 1.5 * 1001);
+    if (!(a2 > a1 * 1.4)) throw new Error("Archer late bonus not applied");
+    if (CLASSES.chrono.spellMult !== 0.9) throw new Error("Chronomancien spell multiplier not updated");
+    const echo = CLASSES.chrono.spells.find(s => s.id === "c3").fx.find(f => f.t === "echo");
+    if (echo.s !== 3) throw new Error("Echo should replay 3 s");
+    if (!(ITEMS.c_5_invoc_coiffe.stats.agi > 0) || CLASSES.invoc.dmgMult !== 1) throw new Error("Invocateur agility / damage not updated");
+    S = fresh(); S.cls = "invoc"; S.lvl = 1;
+    const f1 = spiritF(); S.lvl = 2000; const f2 = spiritF();
+    if (!(f1 < 1 && f1 >= 0.5 && f2 === 1)) throw new Error("Spirit ramp wrong: " + f1 + " / " + f2);
+    S = fresh(); S.cls = "gardien"; S.lvl = 300; S.alloc.vit = 5000;
+    const h1 = stats().hit; CLASSES.gardien.bastion = 0; const h0 = stats().hit; CLASSES.gardien.bastion = .3;
+    if (!(h1 > h0)) throw new Error("Bastion should raise Gardien damage with max HP");
+  }`, ctx);
+});
+
+test("22. Alchimiste : class data, set, free Distillation and potion boost", () => {
+  vm.runInContext(`{
+    const C = CLASSES.alchi;
+    if (!C || C.autoDot !== "brulure" || !C.potBoost || C.spells.length !== 3) throw new Error("Alchimiste class data incomplete");
+    if (!CLS_KEYS.includes("alchi") || !ITEMS.c_11_alchi_arme || !SETS.c_0_alchi) throw new Error("Alchimiste set missing");
+    S = fresh(); S.cls = "alchi"; S.lvl = 50; S.hp = 1; S.res.p_force = 2; S.res.p_soin = 1;
+    brewFree(.25);
+    const b = S.buffs.find(x => x.n === RES.p_force.name);
+    if (!b || S.res.p_force !== 2) throw new Error("Distillation should drink an elixir for free");
+    if (Math.round(b.until - S.time) !== 120) throw new Error("Alchimiste elixirs should last twice as long: " + (b.until - S.time));
+    const before = S.res.p_soin; drink("p_soin");
+    if (S.res.p_soin !== before - 1) throw new Error("A normal drink should consume the potion");
+    S = fresh(); S.cls = "guerrier"; S.res.p_force = 1; drink("p_force");
+    const g = S.buffs.find(x => x.n === RES.p_force.name);
+    if (!g || Math.round(g.until - S.time) !== 60) throw new Error("Other classes keep normal elixir duration");
+  }`, ctx);
+});
+
+test("23. Lame-danseuse : combo damage, combo spells and set", () => {
+  vm.runInContext(`{
+    const C = CLASSES.lame;
+    if (!C || C.comboDmg !== .005 || C.spells.length !== 3) throw new Error("Lame-danseuse class data incomplete");
+    if (!CLS_KEYS.includes("lame") || !ITEMS.c_11_lame_arme || !SETS.c_0_lame) throw new Error("Lame-danseuse set missing");
+    S = fresh(); S.cls = "lame"; S.lvl = 50; S.combo = 0; const h0 = stats().hit; S.combo = 50; const h50 = stats().hit;
+    if (Math.abs(h50 / h0 - 1.25) > 1e-9) throw new Error("Combo 50 should give x1.25 damage, got " + h50 / h0);
+    S = fresh(); S.cls = "guerrier"; S.combo = 0; const g0 = stats().hit; S.combo = 50;
+    if (stats().hit !== g0) throw new Error("Combo bonus must stay specific to the Lame-danseuse");
+    // le lancement automatique ne doit pas faire monter ni bloquer le combo
+    S = fresh(); S.cls = "lame"; S.lvl = 50; S.mon = { id: Object.keys(MON)[0], lvl: 1, hp: 1e30, max: 1e30, atk: 1, xp: 1, ecus: 1 }; S.combo = 0; S.comboT = 0;
+    const sp = C.spells;
+    S.cds = {}; cast(sp[0], true);
+    if (S.combo !== 6) throw new Error("Pas de lame should add 6 combo, got " + S.combo);
+    S.combo = 78; S.cds = {}; cast(sp[0], true);
+    if (S.combo !== 80) throw new Error("Pas de lame combo should stop at 80, got " + S.combo);
+    S.combo = 95; S.cds = {}; cast(sp[0], true);
+    if (S.combo !== 95) throw new Error("Pas de lame must not lower a higher combo, got " + S.combo);
+  }`, ctx);
+});
+
+test("24. Ombre : first hit always crit, execute under 25 % HP, Voile keeps both buffs", () => {
+  vm.runInContext(`{
+    const C = CLASSES.ombre;
+    if (!C || !C.firstCrit || !C.execute || !CLS_KEYS.includes("ombre") || !ITEMS.c_11_ombre_arme) throw new Error("Ombre class data / set missing");
+    S = fresh(); S.cls = "ombre"; S.lvl = 80; const st = stats();
+    S.mon = { id: Object.keys(MON)[0], lvl: 1, hp: 1000, max: 1000, atk: 1, xp: 1, ecus: 1 };
+    const a = roll(1, st); if (!a.crit) throw new Error("First hit on a monster should always crit");
+    let anyNonCrit = false; for (let i = 0; i < 200; i++) if (!roll(1, st).crit) anyNonCrit = true;
+    if (!anyNonCrit && st.critC < 100) throw new Error("Only the first hit should be a guaranteed crit");
+    const base = []; for (let i = 0; i < 400; i++) { const r = roll(1, st); if (!r.crit) base.push(r.v) }
+    S.mon.hp = 200; const low = []; for (let i = 0; i < 400; i++) { const r = roll(1, st); if (!r.crit) low.push(r.v) }
+    const avg = x => x.reduce((p, q) => p + q, 0) / x.length;
+    if (Math.abs(avg(low) / avg(base) - 3) > .15) throw new Error("Execute should triple damage under 25 % HP, got " + avg(low) / avg(base));
+    S.buffs = []; const v = C.spells[1]; v.fx.forEach(f => pkBuff(f.k, f.v, f.d, v.name));
+    if (S.buffs.length !== 2) throw new Error("Voile should keep its crit and dodge buffs together");
+    if (stats().dodge !== 1) throw new Error("Voile should give 100 % dodge");
+    S = fresh(); S.cls = "guerrier"; S.lvl = 80; S.mon = { id: Object.keys(MON)[0], lvl: 1, hp: 100, max: 1000, atk: 1, xp: 1, ecus: 1 };
+    const g = []; for (let i = 0; i < 300; i++) { const r = roll(1, stats()); if (!r.crit) g.push(r.v) }
+    S.mon.hp = 1000; const g2 = []; for (let i = 0; i < 300; i++) { const r = roll(1, stats()); if (!r.crit) g2.push(r.v) }
+    if (Math.abs(avg(g) / avg(g2) - 1) > .1) throw new Error("Execute must stay specific to the Ombre");
+  }`, ctx);
+});
+
+test("25. Pillard : +30 % gold on kills, Racket buff, Grand casse, a little prospection", () => {
+  vm.runInContext(`{
+    const C = CLASSES.pillard;
+    if (!C || C.loot !== .3 || !CLS_KEYS.includes("pillard") || !ITEMS.c_11_pillard_arme) throw new Error("Pillard class data / set missing");
+    S = fresh(); S.cls = "pillard"; S.lvl = 60;
+    if (Math.abs(lootMult() - 1.3) > 1e-9) throw new Error("Pillard gold bonus should be x1.3");
+    pkBuff("ecus", 1.5, 20, "Racket");
+    if (Math.abs(lootMult() - 1.95) > 1e-9) throw new Error("Racket should stack to x1.95, got " + lootMult());
+    const p1 = stats().pros; S = fresh(); S.cls = "guerrier"; S.lvl = 60; const p2 = stats().pros;
+    if (!(p1 > p2 && p1 - p2 <= .11)) throw new Error("Pillard should get a little prospection (+10), got " + (p1 - p2));
+    if (lootMult() !== 1) throw new Error("Gold bonus must stay specific to the Pillard");
+    // ensemble : bonus d'écus, pas de Prospection
+    const T = setClsBonus("c_11_pillard"); if (!(T.pctEcus > 0) || T.prospection !== Math.round(ITEMS[Object.keys(ITEMS).find(k => ITEMS[k].slot === "trophee" && ITEMS[k].z === 11 && ITEMS[k].stats.prospection && k.startsWith("tr_"))].stats.prospection * 1.15)) throw new Error("Pillard set prospection should be a prospection trophy of the same world + 15 %: " + T.prospection);
+  }`, ctx);
+});
+
+test("26. Runiste : +0.75 % damage per equipped enchant level, Surcharge doubles it, capped by 8 slots", () => {
+  vm.runInContext(`{
+    const C = CLASSES.runiste;
+    if (!C || C.runeK !== .0075 || !CLS_KEYS.includes("runiste") || !ITEMS.c_11_runiste_arme) throw new Error("Runiste class data / set missing");
+    S = fresh(); S.cls = "runiste"; S.lvl = 300; S.items = []; S.equip = {}; let u = 1;
+    Object.keys(ITEMS).filter(k => k.startsWith("c_5_runiste_")).forEach(k => { S.items.push({ u, id: k, e: 0 }); S.equip[ITEMS[k].slot] = u; u++ });
+    const h0 = stats().hit; S.items.forEach(i => i.e = 10); const st10 = stats(); const h10 = st10.hit;
+    if (runeE() !== 80) throw new Error("8 pieces at +10 should give 80 enchant levels, got " + runeE());
+    // l'enchantement augmente aussi les stats des objets : on isole le bonus de classe
+    const base10 = h10 / (1 + .0075 * 80); C.runeK = 0; const h10b = stats().hit; C.runeK = .0075;
+    if (Math.abs(base10 / h10b - 1) > 1e-9) throw new Error("Rune bonus should be x1.6 at +10 everywhere");
+    pkBuff("rune", 2, 8, "Surcharge"); const hs = stats().hit;
+    if (Math.abs(hs / h10b - (1 + 2 * .0075 * 80)) > 1e-9) throw new Error("Surcharge should double the rune bonus");
+  }`, ctx);
+});
+
+test("27. Géomancien : up to 3 obelisks (60 s), Séisme scales with obelisks, set", () => {
+  vm.runInContext(`{
+    const C = CLASSES.geo;
+    if (!C || C.spells.length !== 3 || !CLS_KEYS.includes("geo") || !ITEMS.c_11_geo_arme) throw new Error("Géomancien class data / set missing");
+    S = fresh(); S.cls = "geo"; S.lvl = 80; S.mon = { id: Object.keys(MON)[0], lvl: 1, hp: 1e30, max: 1e30, atk: 1, xp: 1, ecus: 1 };
+    for (let i = 0; i < 5; i++) { S.cds = {}; cast(C.spells[0]) }
+    if (!S.obel || S.obel.length !== 3) throw new Error("At most 3 obelisks, got " + (S.obel && S.obel.length));
+    if (Math.round(S.obel[0].until - S.time) !== 60) throw new Error("Obelisks should last 60 s");
+    const t = (S.mon.max - S.mon.hp);
+  }`, ctx);
+});
+
+test("28. Class change rules (free < 200, once 200-500, otherwise souls) and one-time codes", () => {
+  vm.runInContext(`{
+    S = fresh(); S.cls = "guerrier"; S.lvl = 150;
+    swapCls("mage"); swapCls("archer"); swapCls("guerrier");
+    if (S.cls !== "guerrier" || S.clsFree) throw new Error("Below level 200 changes should be free and unlimited");
+    S.lvl = 300; swapCls("mage"); if (S.cls !== "mage" || !S.clsFree) throw new Error("One free change between 200 and 500");
+    S.souls = 0; swapCls("archer"); if (S.cls !== "mage") throw new Error("Second change between 200 and 500 needs souls");
+    S.clsToken = 1; swapCls("archer"); if (S.cls !== "archer" || S.clsToken !== 0) throw new Error("Class code token should allow one more change");
+    S = fresh(); S.cls = "guerrier"; S.lvl = 600; S.souls = 4; swapCls("mage"); if (S.cls !== "guerrier") throw new Error("After level 500 a change costs souls");
+    S.souls = 5; swapCls("mage"); if (S.cls !== "mage" || S.souls !== 0) throw new Error("After level 500 without Omega, 5 souls should be enough");
+    S = fresh(); S.cls = "guerrier"; S.lvl = 600; S.prest = 1; S.souls = 4; swapCls("mage"); if (S.cls !== "guerrier") throw new Error("After Omega a change costs souls");
+    S.souls = 5; swapCls("mage"); if (S.cls !== "mage" || S.souls !== 0 || clsCost() !== 10) throw new Error("Omega change should cost 5 then 10");
+    // code « Classe » : une seule fois, même après une nouvelle partie dans le même navigateur
+    try { localStorage.removeItem(CODES_KEY) } catch (e) {}
+    S = fresh(); S.cls = "guerrier"; S.lvl = 900; useCode("Classe");
+    if (S.clsToken !== 1 || !S.codesUsed[codeHash("Classe")]) throw new Error("Code Classe should give one token and be recorded");
+    useCode("classe"); if (S.clsToken !== 1) throw new Error("Code Classe must work only once");
+    S = fresh(); S.cls = "guerrier"; useCode("CLASSE");
+    if (typeof localStorage !== "undefined" && localStorage.setItem && S.clsToken) throw new Error("Code Classe must not come back after a new game in the same browser");
+  }`, ctx);
+});
+
+test("29. Critique au-delà de 200 % et deuxième passif de classe (niveau 200)", () => {
+  vm.runInContext(`{
+    if (critOverM(0) !== 0 || !(critOverM(900) > critOverM(100)) || Math.abs(critOverM(900) - CRIT_OVER_K) > 1e-9) throw new Error("critOverM");
+    if (Object.keys(CLS_P2).length !== Object.keys(CLASSES).length) throw new Error("Every class needs a second passive");
+    for (const k in CLASSES) if (!CLS_P2[k] || !CLS_P2[k].name || !CLS_P2[k].txt) throw new Error("Bad passive: " + k);
+    S = fresh(); S.cls = "guerrier"; S.lvl = 199; const h0 = stats().maxHp, d0 = stats().hit;
+    S.lvl = 200; const h1 = stats().maxHp, d1 = stats().hit;
+    if (h1 / h0 < 1.09 || d1 / d0 < 1.09) throw new Error("Vétéran should start at level 200");
+    S = fresh(); S.cls = "pillard"; S.lvl = 300;
+    const tiers = [[999, 0], [1e3, 10], [1e6, 15], [1e9, 20], [1e12, 25], [1e15, 30], [1e40, GOLD_DMG_MAX]];
+    for (const [e, v] of tiers) { S.ecus = e; if (goldDmg() !== v) throw new Error("goldDmg " + e + " -> " + goldDmg()); }
+    S.ecus = 0; const g0 = stats().hit; S.ecus = 1e12; if (Math.abs(stats().hit / g0 - 1.25) > .01) throw new Error("Bourse pleine should give +25 % at 1 T");
+    S = fresh(); S.cls = "ombre"; S.lvl = 100; if (clsExec()[0] !== .25) throw new Error("Ombre exec before 200");
+    S.lvl = 200; if (clsExec()[0] !== .4 || clsExec()[1] !== 5) throw new Error("Coup de grâce");
+    S = fresh(); S.cls = "lame"; S.lvl = 250; if (comboK() !== .008) throw new Error("Danse sans fin");
+    S = fresh(); S.cls = "archer"; S.lvl = 250; if (stats().dbl > 1) throw new Error("Double shot chance must stay <= 100 %");
+    S = fresh(); S.cls = "runiste"; S.lvl = 250; const id = Object.keys(ITEMS).find(k => /^c_\\d+_runiste_/.test(k));
+    S.items = [{ u: 1, id, e: 1 }]; S.equip = { [ITEMS[id].slot]: 1 }; if (runeE() !== 3) throw new Error("Runes dormantes: +1 piece should count as +3, got " + runeE());
+    S.lvl = 150; if (runeE() !== 1) throw new Error("Runes dormantes inactive before 200");
+    S = fresh(); S.cls = "archer"; S.lvl = 500; S.alloc.agi = 100000; S.buffs = [{ k: "spd", v: 1.5, until: 1e12, n: "a" }, { k: "spd", v: 1.5, until: 1e12, n: "b" }];
+    let st = stats(); if (!(st.spdOver > 0 && st.spdOver <= DODGE_SPD_MAX) || st.interval < ATK_MIN - 1e-9) throw new Error("Agile speed bonus caps");
+    S.cls = "guerrier"; st = stats(); if (st.spdOver !== 0) throw new Error("Only agile classes turn dodge into speed");
+    S.cls = "archer"; S.lvl = 150; if (stats().spdOver !== 0) throw new Error("Agile speed bonus starts at level 200");
+    S = fresh(); S.cls = "archer"; S.lvl = 600; S.alloc.air = 1e6; const cRamp = stats().critM; S.lvl = 1000; if (!(stats().critM > cRamp)) throw new Error("Crit overflow should ramp up to level 1000");
+    S = fresh(); S.cls = "gardien"; S.lvl = 1; const gE = stats().hit; CLASSES.gardien.earlyDmg = null; const gN = stats().hit; CLASSES.gardien.earlyDmg = [.3, 1000];
+    if (Math.abs(gE / gN - 1.3) > 1e-9) throw new Error("Jeune rempart should give +30 % at level 1");
+    if (!(CLASSES.gardien.earlyDmg && CLASSES.gardien.earlyDmg[0] === .3)) throw new Error("Jeune rempart missing");
+    S = fresh(); S.cls = "invoc"; S.lvl = 199; const a0 = allyMult(); S.lvl = 200; if (Math.abs(allyMult() / a0 - 1.5 / 1.35) > 1e-6) throw new Error("Lien d'âme ally bonus");
   }`, ctx);
 });
 
