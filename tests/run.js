@@ -857,7 +857,7 @@ test("21. Class balance : Feu capped, Gardien agility & Bastion, Chronomancien s
     if (CLASSES.chrono.spellMult !== 0.9) throw new Error("Chronomancien spell multiplier not updated");
     const echo = CLASSES.chrono.spells.find(s => s.id === "c3").fx.find(f => f.t === "echo");
     if (echo.s !== 3) throw new Error("Echo should replay 3 s");
-    if (!(ITEMS.c_5_invoc_coiffe.stats.agi > 0) || CLASSES.invoc.dmgMult !== 1) throw new Error("Invocateur agility / damage not updated");
+    if (!(ITEMS.c_5_invoc_coiffe.stats.agi > 0) || CLASSES.invoc.dmgMult !== 1.5) throw new Error("Invocateur agility / damage not updated");
     S = fresh(); S.cls = "invoc"; S.lvl = 1;
     const f1 = spiritF(); S.lvl = 2000; const f2 = spiritF();
     if (!(f1 < 1 && f1 >= 0.5 && f2 === 1)) throw new Error("Spirit ramp wrong: " + f1 + " / " + f2);
@@ -1022,6 +1022,13 @@ test("29. Critique au-delà de 200 % et deuxième passif de classe (niveau 200)"
     S = fresh(); S.cls = "gardien"; S.lvl = 1; const gE = stats().hit; CLASSES.gardien.earlyDmg = null; const gN = stats().hit; CLASSES.gardien.earlyDmg = [.3, 1000];
     if (Math.abs(gE / gN - 1.3) > 1e-9) throw new Error("Jeune rempart should give +30 % at level 1");
     if (!(CLASSES.gardien.earlyDmg && CLASSES.gardien.earlyDmg[0] === .3)) throw new Error("Jeune rempart missing");
+    // Écho : il ne rejoue pas les Échos précédents (pas d'effet boule de neige)
+    S = fresh(); S.cls = "chrono"; S.lvl = 300; S.mon = { id: Object.keys(MON)[0], lvl: 1, hp: 1e30, max: 1e30, atk: 1, xp: 1, ecus: 1 };
+    ECHO.length = 0; hitMon({ v: 1000, crit: false, r: 0 }, "auto"); hitMon({ v: 5000, crit: false, r: 0 }, "echo");
+    if (ECHO.length !== 1 || ECHO[0][1] !== 1000) throw new Error("Echo hits must not be recorded for later echoes");
+    // dégâts sur la durée : une part (DOT_CRIT) du bonus moyen des critiques
+    S = fresh(); S.cls = "peste"; S.lvl = 300; S.alloc.air = 1e6; const sd = stats();
+    if (!(sd.dotCrit > 1) || Math.abs(sd.dotCrit - (1 + DOT_CRIT * sd.critC / 100 * (sd.critM * (1 + sd.superC / 100) - 1))) > 1e-9) throw new Error("DoT should get a share of the crit bonus");
     S = fresh(); S.cls = "invoc"; S.lvl = 199; const a0 = allyMult(); S.lvl = 200; if (Math.abs(allyMult() / a0 - 1.5 / 1.35) > 1e-6) throw new Error("Lien d'âme ally bonus");
   }`, ctx);
 });
