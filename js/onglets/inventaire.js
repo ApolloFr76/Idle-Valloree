@@ -20,8 +20,11 @@ function outfitSave(i){S.outfits=S.outfits||[];const eq={};for(const k in S.equi
 function outfitWear(i){const o=(S.outfits||[])[i];if(!o||!o.eq)return;let miss=0,low=0;const ne={};
   for(const k in o.eq){const inst=S.items.find(x=>x.u===o.eq[k]);if(!inst||!EQ[k]){miss++;continue}if(S.lvl<ITEMS[inst.id].lvl){low++;continue}ne[k]=inst.u}
   S.equip=ne;selInv=null;S.hp=Math.min(S.hp,stats().maxHp);potSig="";mbSig="";if(typeof drawHero==="function")drawHero();toast(`Tenue ${i+1} portée${miss?` · ${miss} pièce${miss>1?"s":""} introuvable${miss>1?"s":""}`:""}${low?` · ${low} pièce${low>1?"s":""} de trop haut niveau`:""}`,1)}
+/* Supprimer une tenue : premier clic = demande de confirmation, second clic = suppression. Les objets restent dans le sac. */
+let ofDelArm=-1;
+function outfitDel(i){if(!(S.outfits||[])[i])return;if(ofDelArm!==i){ofDelArm=i;return}ofDelArm=-1;S.outfits[i]=null;toast(`Tenue ${i+1} supprimée (ses objets restent dans le sac)`,1)}
 const outfitsHTML=()=>`<div class="outfits"><span class="small muted">Tenues</span>${Array.from({length:OUTFITS},(_,i)=>{const o=(S.outfits||[])[i],n=o&&o.eq?Object.keys(o.eq).length:0;
-  return`<div class="ofit"><button class="btn${n?" pri":""}" data-a="ofWear" data-i="${i}" ${n?"":"disabled"} title="${n?"Porter cette tenue":"Tenue vide : enregistrez d'abord votre équipement"}">Tenue ${i+1}${n?` · ${n}`:""}</button><button class="btn" data-a="ofSave" data-i="${i}" title="Enregistrer l'équipement porté dans la tenue ${i+1}">Enregistrer</button></div>`}).join("")}</div>`;
+  return`<div class="ofit"><button class="btn${n?" pri":""}" data-a="ofWear" data-i="${i}" ${n?"":"disabled"} title="${n?"Porter cette tenue":"Tenue vide : enregistrez d'abord votre équipement"}">Tenue ${i+1}${n?` · ${n}`:""}</button><button class="btn" data-a="ofSave" data-i="${i}" title="Enregistrer l'équipement porté dans la tenue ${i+1}">Enregistrer</button>${n?`<button class="btn${ofDelArm===i?" dng":""}" data-a="ofDel" data-i="${i}" title="Vider la tenue ${i+1} : ses objets restent dans le sac mais ne sont plus protégés de la vente">${ofDelArm===i?"Confirmer ?":"Supprimer"}</button>`:""}</div>`}).join("")}</div>`;
 function enchInfo(inst){const e=inst.e||0;return{e,cost:enchCost(inst),ch:Math.round(Math.max(.2,.9-.07*e)*100)}}
 let selLast="slot",invP=0,invSub="all",invMode="bag",tmSlot="coiffe",tmZone=-1,tmCls="all";
 /* recherche par nom, filtre de rareté, vente groupée de ce qui est affiché (en deux clics : vendre puis confirmer) */
