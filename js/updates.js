@@ -14,6 +14,7 @@ const UPDATE_LOGS=[
     "Équilibrage des classes : Druide +35 % de dégâts sur la durée ; Alchimiste +33 % de dégâts sur la durée ; Pillard et Géomancien un peu plus de dégâts ; Berserker : son passif Soif de sang donne +1 % de vol de vie (au lieu de +5 %).",
     "Le critique récupéré au-delà de 200 % monte lui aussi progressivement, du niveau 200 au niveau 1000 : les classes agiles ne prennent plus une avance excessive vers le niveau 500.",
     "Druide : ses coups directs font 90 % des dégâts normaux au lieu de 75 %. Gardien : nouveau bonus « Jeune rempart », +30 % de dégâts au début de la partie, qui s'efface jusqu'au niveau 1000 (le temps que Bastion prenne le relais).",
+    "Correction : un code cadeau utilisé restait marqué « déjà utilisé » quand on revenait à une sauvegarde d'avant son utilisation. Il suit maintenant la sauvegarde chargée.",
     "Correction : l'Écho du Chronomancien ne rejoue plus les Échos précédents. Avec des recharges très courtes, chaque Écho contenait le précédent et les dégâts grossissaient sans limite.",
     "Les dégâts sur la durée (poison, brûlure, gelure, saignement) ne font toujours pas de coup critique, mais profitent maintenant de 10 % du bonus moyen de vos critiques. Le Druide et l'Alchimiste ne décrochent plus quand votre équipement donne beaucoup de critique.",
     "Invocateur : ses dégâts de base passent de 100 % à 150 %. Alchimiste : dégâts sur la durée un peu plus forts.",
@@ -27,8 +28,8 @@ const UPDATE_LOGS=[
     "Le changement de classe se fait maintenant dans l'onglet Personnage › Classe (il quitte l'onglet Oméga).",
     "Sans passage Oméga, changer de classe est gratuit et illimité avant le niveau 200. Entre les niveaux 200 et 500, vous avez droit à un seul changement gratuit. Ensuite (après le niveau 500 ou une fois ce changement utilisé), changer de classe coûte des éclats Oméga.",
     "Le prix en éclats ne change pas, avec ou sans passage Oméga : 5 éclats Oméga, puis 5 de plus à chaque changement.",
-    "Nouveau code cadeau « Classe » : il offre un changement de classe gratuit, à n'importe quel niveau. Il est utilisable une seule fois.",
-    "Les codes « Classe » et de bienvenue ne servent plus qu'une seule fois par compte et par navigateur : ils ne reviennent plus après un passage Oméga ni après une nouvelle partie."]},
+    "Nouveau code cadeau « Classe » : il offre 3 changements de classe gratuits, à n'importe quel niveau. Il est utilisable une seule fois.",
+    "Les codes « Classe » et de bienvenue ne servent qu'une seule fois par sauvegarde : ils ne reviennent plus après un passage Oméga."]},
   {date:"30 novembre 2026",title:"Nouvelle classe : le Géomancien",items:[
     "Nouvelle classe jouable, le Géomancien : un maître de la pierre en capuche de roche et mante de lichen, avec un bâton-menhir dont le bloc de pierre flotte, et une pierre flottante dans l'autre main. Il dresse des obélisques qui frappent seuls et restent en place quand le monstre change. Il est solide et ses éclats de pierre font saigner.",
     "Ses sorts : Obélisque (dresse un obélisque qui frappe à 230 %/s pendant 60 s ; 3 au plus, le plus ancien s'effondre), Séisme (chaque obélisque frappe d'un coup à 400 %) et Faille (les obélisques frappent deux fois plus vite pendant 10 s).",

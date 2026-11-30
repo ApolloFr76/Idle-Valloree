@@ -22,7 +22,7 @@ function clsFicheShow(){if(innerWidth>760)return;const f=document.getElementById
 /* Règle du changement de classe (onglet Personnage › Classe) :
    sans Oméga : gratuit et illimité avant le niveau 200 ; un seul changement gratuit entre 200 et 500 ;
    sinon (après 500, gratuit déjà pris, ou après un Oméga) : 5 éclats, +5 à chaque changement ;
-   le code « Classe » donne un changement gratuit à n'importe quel niveau. */
+   le code « Classe » donne 3 changements gratuits, à n'importe quel niveau. */
 const CLS_FREE_LVL=200,CLS_ONCE_LVL=500;
 function clsRule(){const p=S.prest||0,L=S.lvl||1,tok=(S.clsToken||0)>0;
   if(!p&&L<CLS_FREE_LVL)return{kind:"free",ok:true,txt:`Gratuit et illimité jusqu'au niveau ${CLS_FREE_LVL}.`};

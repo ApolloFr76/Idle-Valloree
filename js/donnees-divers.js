@@ -171,24 +171,25 @@ const pxNeed=l=>{const t=profTierAt(l),target=PROF_TIME_TARGET[Math.min(PROF_TIM
    Ajouter un code : ouvrir le jeu, console du navigateur (F12), taper codeHash("MONCODE") et copier le résultat comme clé :
    "résultat":{txt:"ce que fait le code", once:true si utilisable une seule fois, go:()=>{ ... }}
    once:true = une seule fois par vie (le compteur repart à zéro à chaque Oméga).
-   forever:true = une seule fois pour de bon, par compte ET par navigateur : noté dans la sauvegarde (S.codesUsed, gardé à l'Oméga,
-   donc aussi sur le compte en ligne) et à part dans le navigateur (CODES_KEY), donc il ne revient ni après un Oméga ni après une nouvelle partie. Majuscules, espaces et tirets ne comptent pas. go() peut renvoyer un texte affiché au joueur. La liste en clair est dans CLAUDE.md (local). */
+   forever:true = une seule fois par sauvegarde : noté dans la sauvegarde (S.codesUsed, gardé à l'Oméga, donc aussi sur le compte en ligne).
+   Revenir à une sauvegarde d'avant son utilisation le rend de nouveau disponible. Majuscules, espaces et tirets ne comptent pas. go() peut renvoyer un texte affiché au joueur. La liste en clair est dans CLAUDE.md (local). */
 const codeHash=s=>{s="vallore:"+String(s||"").toUpperCase().replace(/[\s-]+/g,"");let h1=0xdeadbeef,h2=0x41c6ce57;for(let i=0;i<s.length;i++){const c=s.charCodeAt(i);h1=Math.imul(h1^c,2654435761);h2=Math.imul(h2^c,1597334677)}
   h1=Math.imul(h1^(h1>>>16),2246822507)^Math.imul(h2^(h2>>>13),3266489909);h2=Math.imul(h2^(h2>>>16),2246822507)^Math.imul(h1^(h1>>>13),3266489909);return(h2>>>0).toString(36)+(h1>>>0).toString(36)};
 
 const CODES={
   /* code de bienvenue : 1 potion de sagesse (XP) + 1 potion de fortune (prospection) */
   "mtgscjd4hf15":{forever:true,txt:"1 Potion de sagesse et 1 Potion de fortune",go:()=>{S.res.p_sagesse=(S.res.p_sagesse||0)+1;S.res.p_fortune=(S.res.p_fortune||0)+1;if(typeof drawPots==="function"){potSig="";drawPots()}}},
-  /* code « Classe » : un changement de classe gratuit, à n'importe quel niveau (onglet Personnage › Classe) */
-  "4za2w5h6w6ig":{forever:true,txt:"1 changement de classe gratuit (onglet Personnage › Classe)",go:()=>{S.clsToken=(S.clsToken||0)+1}},
+  /* code « Classe » : 3 changements de classe gratuits, à n'importe quel niveau (onglet Personnage › Classe) */
+  "4za2w5h6w6ig":{forever:true,txt:"3 changements de classe gratuits (onglet Personnage › Classe)",go:()=>{S.clsToken=(S.clsToken||0)+3}},
 };
 const CODES_KEY="vallore-codes-v1";
-const codesLocal=()=>{try{const o=JSON.parse(localStorage.getItem(CODES_KEY)||"{}");return o&&typeof o==="object"?o:{}}catch(e){return{}}};
+/* ancienne liste des codes utilisés gardée dans le navigateur : elle ne sert plus (le code suit la sauvegarde), on la retire */
+try{localStorage.removeItem(CODES_KEY)}catch(e){}
 /* Résultat d'un code : bulle + message sous le champ (Options > Sauvegarde), plus visible que la bulle seule. */
 let codeRes=null;
 function codeMsg(t,ok){toast(t,1);codeRes={t,ok:!!ok,at:Date.now()};const m=$("codeMsg");if(m){m.textContent=t;m.className="codemsg "+(ok?"ok":"ko");m.hidden=false}}
 function useCode(raw){if(!String(raw||"").trim())return;const k=codeHash(raw),c=CODES[k];
   if(!c){codeMsg("Code inconnu.");return}S.codes=S.codes||{};S.codesUsed=S.codesUsed||{};
-  if(c.forever&&(S.codesUsed[k]||codesLocal()[k])){codeMsg("Code déjà utilisé : il ne peut servir qu'une seule fois par compte et par navigateur.");return}
+  if(c.forever&&S.codesUsed[k]){codeMsg("Code déjà utilisé avec cette sauvegarde.");return}
   if(c.once&&S.codes[k]){codeMsg("Code déjà utilisé : il sera de nouveau disponible après votre prochaine renaissance Oméga.");return}
-  const r=c.go();S.codes[k]=(S.codes[k]||0)+1;if(c.forever){S.codesUsed[k]=1;try{const o=codesLocal();o[k]=1;localStorage.setItem(CODES_KEY,JSON.stringify(o))}catch(e){}}log(`Code cadeau : ${r||c.txt}.`,"g");codeMsg(`Code cadeau : ${r||c.txt}`,1);dirty=true;save()}
+  const r=c.go();S.codes[k]=(S.codes[k]||0)+1;if(c.forever)S.codesUsed[k]=1;log(`Code cadeau : ${r||c.txt}.`,"g");codeMsg(`Code cadeau : ${r||c.txt}`,1);dirty=true;save()}
