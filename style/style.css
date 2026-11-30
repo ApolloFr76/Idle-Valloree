@@ -257,7 +257,7 @@ details.set .craft{margin-top:8px}
 .sheet{max-width:520px;margin:0 auto;display:flex;flex-direction:column;gap:10px}
 .shead{display:flex;align-items:center;gap:12px}
 .shead h2{font-size:22px;color:var(--gold)}
-.ptabs{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px}
+.ptabs{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}@media (max-width:480px){.ptabs{grid-template-columns:1fr 1fr}}
 .ptab{border:1px solid var(--line);background:var(--bg2);border-radius:10px 10px 0 0;padding:7px;font-weight:700;color:var(--muted)}
 .ptab.on{background:var(--gold);color:#2a1f05;border-color:var(--gold)}
 .slist{background:var(--bg2);border-radius:12px;overflow:hidden}
@@ -1566,3 +1566,66 @@ body.kcaps [data-key].kchit::before{background:var(--sun);color:var(--ink)}
 .pbadge.pb-laurier{background-image:linear-gradient(45deg,rgba(255,226,122,.22) 25%,transparent 25%,transparent 75%,rgba(255,226,122,.22) 75%);background-size:calc(var(--s)/4) calc(var(--s)/4)}
 @media (max-width:560px){.rkcl{display:none}.rkfilt{margin-top:4px}}
 .accrank .rkchamp,.accrank .rka{display:none}
+/* Alchimiste : fioles de feu, vapeur de distillation, bandeau des sorts */
+.an.flask.fire{background:linear-gradient(#e8dcc0 0 25%,#ff8a3a 25%);box-shadow:0 0 8px rgba(255,138,58,.75)}
+.an.toxbub.steam{background:rgba(255,248,230,.8);box-shadow:0 0 0 1px rgba(120,100,80,.45)}
+.fx.banner.alc b{color:#ffb36a}
+.fx.banner.dan b{color:#ff9ad0}
+.fx.banner.omb b{color:#c9b0ff}
+.float.gold{color:#ffd84a}
+.fx.banner.pil b{color:#ffd84a}
+.fx.banner.run b{color:#9fdcff}
+/* Géomancien : obélisques plantés dans l'arène, bandeau du Séisme */
+.an.obel{width:14px;height:36px;margin:-18px 0 0 -7px;background:linear-gradient(90deg,#6a6872 0 30%,#9a98a4 30% 70%,#5a5862 70%);border:2px solid #1c1020;clip-path:polygon(20% 0,80% 0,100% 15%,100% 100%,0 100%,0 15%);animation:obelUp .35s ease-out both,obelGlow 1s ease-in-out infinite alternate}
+.an.obel::after{content:"";position:absolute;left:4px;top:8px;width:2px;height:8px;background:#e8c870;box-shadow:0 0 4px #ffd36a}
+.an.obel.fast{animation:obelUp .35s ease-out both,obelGlow .25s ease-in-out infinite alternate}
+@keyframes obelUp{from{transform:translateY(24px) scaleY(.2);opacity:0}to{transform:none;opacity:1}}
+@keyframes obelGlow{from{filter:brightness(.95)}to{filter:brightness(1.18)}}
+.fx.banner.geo b{color:#e0c88a}
+/* Choix de classe : 14 classes sur deux rangées de 7 sur grand écran */
+@media (min-width:1280px){#ov .ovc:has(.classes){max-width:1560px}.classes{grid-template-columns:repeat(7,minmax(0,1fr))!important}.classes .cls{padding:10px}}
+/* obélisque dessiné en pixels selon l'arme portée (remplace le bloc de couleur) */
+.an.obel.px{width:32px;height:68px;margin:-52px 0 0 -16px;background:none;border:0;clip-path:none}
+.an.obel.px::after{content:none}
+.an.obel.px img{width:100%;height:100%;image-rendering:pixelated;display:block}
+/* Personnage › Classe */
+.clsnow{margin:6px 0;padding:6px 10px;border:2px solid var(--ink)}.clsnow.ok{background:rgba(63,191,58,.15)}.clsnow.ko{background:rgba(198,58,46,.12)}
+.clsrules{margin:4px 0 10px;padding-left:18px}
+/* Choix de classe (départ et Personnage › Classe) : grille de portraits + fiche de la classe choisie */
+#ov .ovc.cpov{max-width:1320px}
+.cpick{display:grid;grid-template-columns:minmax(0,1fr) minmax(300px,430px);gap:16px;align-items:start}
+.cpgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:8px}
+.cpt{position:relative;display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 4px 6px;min-height:44px;background:var(--bg2);border:4px solid var(--line);color:var(--fg);font:inherit;cursor:pointer;text-align:center}
+.cpt:hover{border-color:var(--roof)}
+.cpt.on{background:#ffe9a0;border-color:var(--roof);box-shadow:3px 3px 0 var(--roof-d)}
+.cpt .herofig{width:80px;max-width:80px;height:88px}
+.cpt b{font-size:18px;font-weight:400;color:var(--ink);line-height:1.1;overflow-wrap:anywhere}
+.cptag{display:flex;align-items:center;gap:4px;font-size:14px;color:var(--muted)}
+.cptag i{width:9px;height:9px;border:2px solid var(--ink);flex:none}
+.cpnew,.cpcur{position:absolute;top:3px;font-size:12px;line-height:15px;padding:0 4px}
+.cpnew{right:3px;background:var(--ink);color:var(--sun)}
+.cpcur{left:3px;background:var(--plum-d);color:#fff}
+.cpfiche{background:var(--bg2);border:4px solid var(--ink);padding:16px;display:flex;flex-direction:column;gap:12px;position:sticky;top:0}
+.cphead{display:flex;gap:14px;align-items:center}
+.cpstage{width:132px;height:144px;flex:none;display:flex;align-items:flex-end;justify-content:center;background:#9fcf6a;border:3px solid var(--ink);box-shadow:inset 0 -22px 0 var(--leaf)}
+.cpstage .herofig{width:120px;max-width:120px;height:132px}
+.cpname{display:flex;flex-direction:column;gap:6px;min-width:0}
+.cpname h3{margin:0;font-size:30px;line-height:1;color:var(--ink)}
+.cpchips{display:flex;flex-wrap:wrap;gap:5px}
+.cpchip{font-size:15px;padding:0 7px;border:2px solid var(--ink);color:var(--ink)}.cpchip.dk{background:var(--ink);color:var(--cream)}
+.cpdesc{margin:0;font-size:17px;line-height:1.3}
+.cpspells{display:flex;flex-direction:column;gap:7px}
+.cpspells>div{display:flex;gap:8px;align-items:flex-start;font-size:16px;line-height:1.25}
+.cpspells b{font-weight:400;color:var(--ink)}
+.cplv{flex:none;width:52px;text-align:center;font-size:14px;padding:1px 0;background:#5a3a8f;color:#fff}
+.cpfoot{display:flex;flex-direction:column;gap:6px;margin-top:2px}
+.cpgo{display:flex;gap:8px}.cpgo input{flex:1;min-width:0}
+.cpfoot .btn{padding:9px 16px;font-size:18px}
+@media (max-width:760px){.cpick{grid-template-columns:minmax(0,1fr)}.cpfiche{order:-1;position:static;scroll-margin-top:8px}}
+@media (max-width:480px){.cpgrid{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.cpt{padding:6px 2px 4px;border-width:3px}.cpt .herofig{width:40px;max-width:40px;height:44px}.cpt b{font-size:15px}.cptag{display:none}
+  .cpnew,.cpcur{position:static;order:5;font-size:11px;line-height:13px}.cpfiche{padding:12px}.cpstage{width:88px;height:96px}.cpstage .herofig{width:80px;max-width:80px;height:88px}.cpname h3{font-size:24px}.cpgo{flex-direction:column}}
+.cpick .cpname h3{align-self:auto;background:none;border:0;padding:0;box-shadow:none;text-shadow:none;font-size:30px;color:var(--ink)}
+@media (max-width:480px){.cpick .cpname h3{font-size:24px}}
+.cplv.p2{background:var(--sun-d);color:var(--ink)}
+.cpp2{border-top:2px dashed var(--line);padding-top:7px}
+.cpp2 em{font-style:normal;color:var(--ok)}
