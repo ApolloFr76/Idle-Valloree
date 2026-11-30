@@ -10,7 +10,7 @@ Votre héros combat tout seul, même quand vous n'êtes pas là. Cliquez sur le 
 
 | | |
 |---|---|
-| **Classes** | 8 : Guerrier, Archer, Mage, Gardien, Druide, Chronomancien, Berserker, Invocateur |
+| **Classes** | 14 : Guerrier, Archer, Mage, Gardien, Druide, Chronomancien, Berserker, Invocateur, Alchimiste, Lame-danseuse, Ombre, Pillard, Runiste, Géomancien. Chaque classe gagne un deuxième passif au niveau 200, et le critique au-delà de 200 % augmente les dégâts critiques. Changement de classe dans Personnage › Classe : gratuit avant le niveau 200 sans Oméga, une fois entre 200 et 500, sinon en éclats Oméga (ou avec le code « Classe ») |
 | **Éléments** | 4 : Feu, Eau, Terre, Air, avec faiblesses, résistances et dégâts sur la durée (Brûlure, Gelure, Saignement, Poison) |
 | **Mondes** | 12, de la Prairie des Clochettes à l'Abîme de Nuitombre, chacun avec son décor animé |
 | **Créatures** | 96 monstres et 12 boss, plus des donjons et une tour sans fin |
@@ -27,7 +27,7 @@ Votre héros combat tout seul, même quand vous n'êtes pas là. Cliquez sur le 
 - Créatures brillantes, météo et événements, objets à ramasser dans l'arène.
 
 ### Équipement
-- **Panoplies de classe** : chaque monde propose 8 panoplies de classe (8 pièces, avec un bonus signature à 4 pièces pour votre classe) et 1 panoplie de boss pour toutes les classes (4 pièces). Combiner 4 pièces de votre classe et 4 pièces du boss donne le meilleur équipement de la zone.
+- **Panoplies de classe** : chaque monde propose 14 panoplies de classe (8 pièces, avec un bonus signature à 4 pièces pour votre classe) et 1 panoplie de boss pour toutes les classes (4 pièces). Combiner 4 pièces de votre classe et 4 pièces du boss donne le meilleur équipement de la zone.
 - **Forge** à mini-jeu (de Commun à Légendaire), enchantement, trophées.
 - **Garde-robe** : votre héros porte en direct les pièces équipées. Chaque pièce obtenue débloque son apparence pour toujours, même après Oméga.
 - **Familiers et montures** : 21 à fabriquer à l'Atelier.
