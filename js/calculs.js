@@ -76,9 +76,11 @@ const TOWER_K=2.5,TOWER_KMAX=5,towerAtkK=(f,L)=>Math.min(TOWER_KMAX,Math.max(1,M
 /* Pression de la tour : quand le bonus d'attaque est actif, chaque coup reçu retire au moins TOWER_FLOOR de la vie max
    (plein effet dès ×2) et le vol de vie y rend au plus TOWER_LEECH de la vie max par seconde. Les classes très solides peuvent donc y tomber. */
 const TOWER_FLOOR=.07,TOWER_LEECH=.01,towerPress=()=>S.mode==="tour"&&S.tower?Math.min(1,Math.max(0,towerAtkK(S.tower.cur)-1)):0;
-/* Piles de DoT : en cliquant, le poison du Druide et la brûlure de l'Alchimiste s'empilent plus haut,
-   +3 % du maximum par point de combo (à 150 de combo : 10 → 55 piles de poison, 5 → 27 de brûlure). Sans combo, rien ne change. */
-const DOT_COMBO_K=.03,DOT_COMBO_CAP=150,dotMax=k=>{const D=DOTS[k],C=CLASSES[S.cls];return C&&C.autoDot===k&&(k==="poison"||k==="brulure")?Math.floor(D.max*(1+DOT_COMBO_K*Math.min(S.combo||0,DOT_COMBO_CAP))):D.max};
+/* Piles de DoT : en cliquant, le poison et la brûlure s'empilent plus haut, +1,5 % du maximum par point de combo
+   (à 150 de combo : 10 → 32 piles de poison, 5 → 16 de brûlure). Pour le Druide (poison) et l'Alchimiste (brûlure),
+   c'est +3 % (55 et 27 piles). Sans combo, rien ne change. */
+const DOT_COMBO_K=.03,DOT_COMBO_ALL=.015,DOT_COMBO_CAP=150,dotMax=k=>{const D=DOTS[k],C=CLASSES[S.cls];if(k!=="poison"&&k!=="brulure")return D.max;
+  return Math.floor(D.max*(1+(C&&C.autoDot===k?DOT_COMBO_K:DOT_COMBO_ALL)*Math.min(S.combo||0,DOT_COMBO_CAP)))};
 const towerLvl=f=>Math.round(f*2+Math.pow(f,1.35)*.25),towerRec=f=>Math.round(6*f+.4*f*f),towerPct=b=>.5*dimR(b/2)*2;
 /* Étage de départ de la tour : 80 % du record, mais jamais un étage où le monstre tiendrait plus de 10 s
    face aux dégâts actuels (héros + compagnons). */
