@@ -853,7 +853,7 @@ test("21. Class balance : Feu capped, Gardien agility & Bastion, Chronomancien s
     if (CLASSES.gardien.dmgMult !== 1.15 || CLASSES.gardien.bastion !== .42) throw new Error("Gardien damage / Bastion missing");
     if (!CLASSES.archer.lateDmg || CLASSES.mage.spellMult !== 1.15) throw new Error("Archer late bonus / Mage spells not updated");
     S = fresh(); S.cls = "archer"; S.lvl = 1; const a1 = stats().hit / (5 + 1.5); S.lvl = 1001; const a2 = stats().hit / (5 + 1.5 * 1001);
-    if (!(a2 > a1 * 1.4)) throw new Error("Archer late bonus not applied");
+    if (!(a2 > a1 * 1.4 / (1 + (CLASSES.archer.earlyDmg || [0])[0]))) throw new Error("Archer late bonus not applied");
     if (CLASSES.chrono.spellMult !== 0.9) throw new Error("Chronomancien spell multiplier not updated");
     const echo = CLASSES.chrono.spells.find(s => s.id === "c3").fx.find(f => f.t === "echo");
     if (echo.s !== 3) throw new Error("Echo should replay 3 s");
@@ -1087,6 +1087,20 @@ test("32. Agilité au-delà de la vitesse maximale, équilibre défense / attaqu
     S = fresh(); S.cls = "lame"; S.lvl = 300; S.combo = 0; const l0 = stats().hit; const k = CLASSES.lame.idleDmg; CLASSES.lame.idleDmg = null; const ln = stats().hit;
     S.combo = 60; const c1 = stats().hit; CLASSES.lame.idleDmg = k; const c2 = stats().hit;
     if (Math.abs(l0 / ln - 1 - k[0]) > 1e-9 || Math.abs(c2 / c1 - 1) > 1e-9) throw new Error("Lame-danseuse: +21 % without combo, nothing from 50 combo");
+  }`, ctx);
+});
+
+test("33. Tour plus dangereuse quand on dépasse les monstres, vol de vie limité, bonus de début de partie", () => {
+  vm.runInContext(`{
+    S = fresh(); S.lvl = 100; if (towerAtkK(100) !== 1) throw new Error("No tower bonus while under the monsters' level");
+    S.lvl = 5000; if (towerAtkK(10) !== TOWER_KMAX) throw new Error("Tower attack bonus is capped");
+    S.lvl = 1514; const k = towerAtkK(270); if (!(k > 2 && k < TOWER_KMAX)) throw new Error("Tower attack bonus near the end game, got " + k);
+    S = fresh(); S.cls = "berserk"; S.lvl = 500; S.mon = { id: Object.keys(MON)[0], lvl: 1, hp: 1e30, max: 1e30, atk: 1, xp: 1, ecus: 1 };
+    const mh = stats().maxHp; S.hp = 1; S.time = 100; hitMon.lb = 0; hitMon.lt = 100; S.buffs = [];
+    for (let i = 0; i < 50; i++) { S.time += .02; hitMon({ v: 1, crit: false, r: 0 }, "auto") }
+    if (stats().leech > 0 && S.hp - 1 > mh * LEECH_MAX_S * 1.01 + 1) throw new Error("Leech heal capped at LEECH_MAX_S per second, healed " + (S.hp - 1) / mh);
+    const e = k2 => (CLASSES[k2].earlyDmg || [0])[0];
+    if (!(e("pillard") > 0 && e("peste") > 0 && e("alchi") > 0 && e("archer") > 0 && e("berserk") < 0 && e("chrono") < 0)) throw new Error("Early-game adjustments");
   }`, ctx);
 });
 
