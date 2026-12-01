@@ -891,7 +891,7 @@ test("23. Lame-danseuse : combo damage, combo spells and set", () => {
     if (!C || C.comboDmg !== .005 || C.spells.length !== 3) throw new Error("Lame-danseuse class data incomplete");
     if (!CLS_KEYS.includes("lame") || !ITEMS.c_11_lame_arme || !SETS.c_0_lame) throw new Error("Lame-danseuse set missing");
     S = fresh(); S.cls = "lame"; S.lvl = 50; S.combo = 0; const h0 = stats().hit; S.combo = 50; const h50 = stats().hit;
-    if (Math.abs(h50 / h0 - 1.25) > 1e-9) throw new Error("Combo 50 should give x1.25 damage, got " + h50 / h0);
+    if (Math.abs(h50 / h0 - 1.25 / (1 + C.idleDmg[0])) > 1e-9) throw new Error("Combo 50 should give x1.25 damage (minus the no-combo bonus), got " + h50 / h0);
     S = fresh(); S.cls = "guerrier"; S.combo = 0; const g0 = stats().hit; S.combo = 50;
     if (stats().hit !== g0) throw new Error("Combo bonus must stay specific to the Lame-danseuse");
     // le lancement automatique ne doit pas faire monter ni bloquer le combo
@@ -1030,6 +1030,63 @@ test("29. Critique au-delà de 200 % et deuxième passif de classe (niveau 200)"
     S = fresh(); S.cls = "peste"; S.lvl = 300; S.alloc.air = 1e6; const sd = stats();
     if (!(sd.dotCrit > 1) || Math.abs(sd.dotCrit - (1 + DOT_CRIT * sd.critC / 100 * (sd.critM * (1 + sd.superC / 100) - 1))) > 1e-9) throw new Error("DoT should get a share of the crit bonus");
     S = fresh(); S.cls = "invoc"; S.lvl = 199; const a0 = allyMult(); S.lvl = 200; if (Math.abs(allyMult() / a0 - 1.5 / 1.35) > 1e-6) throw new Error("Lien d'âme ally bonus");
+  }`, ctx);
+});
+
+test("30. Auto-clic : limite de 20 clics par seconde, le monstre ignore la souris au-delà", () => {
+  vm.runInContext(`{
+    S = fresh(); S.cls = "mage"; S.lvl = 50; S.mon = { id: Object.keys(MON)[0], lvl: 1, hp: 1e30, max: 1e30, atk: 1, xp: 1, ecus: 1 };
+    playerClickTimes.length = 0; let ok = 0; for (let i = 0; i < 50; i++) if (playerClickAllowed()) { ok++; doClick(false, true) }
+    if (ok !== PLAYER_CPS_LIMIT) throw new Error("Only 20 clicks per second should count, got " + ok);
+    if (Math.floor(S.combo) !== PLAYER_CPS_LIMIT) throw new Error("Accepted clicks should build the combo");
+    clickFlood(); if (!$("monBtn").classList.contains("flood")) throw new Error("Over the limit, the monster should ignore the mouse");
+    const c = S.combo; doClick(false); if (S.combo !== c) throw new Error("Keyboard clicks must also respect the limit");
+    playerClickTimes.length = 0;
+  }`, ctx);
+});
+
+test("31. Atelier : fabriquer ×N, recyclage (25/35/50/70 %), fusion 3 → rareté supérieure", () => {
+  vm.runInContext(`{
+    S = fresh(); S.cls = "mage"; S.lvl = 60; const it = Object.values(ITEMS).find(i => i.set === "c_0_mage" && i.slot === "arme");
+    it.recipe.forEach(([r, q]) => S.res[r] = craftQ(q) * 3);
+    if (craftMax(it) !== 3) throw new Error("craftMax should be 3, got " + craftMax(it));
+    craftMany(it, 10); if (S.items.filter(x => x.id === it.id).length !== 3) throw new Error("craftMany should forge 3 pieces");
+    if (it.recipe.some(([r]) => S.res[r] !== 0)) throw new Error("craftMany should spend the materials");
+    S = fresh(); S.cls = "mage"; S.lvl = 60;
+    S.items = [{ u: 1, id: it.id, e: 2, r: 2 }, { u: 2, id: it.id, e: 0, r: 2 }, { u: 3, id: it.id, e: 5, r: 2 }, { u: 4, id: it.id, e: 0, r: 2, lk: 1 }]; S.uid = 10;
+    const g = recyGain(S.items[0]); const [r0, q0] = it.recipe[0];
+    if (g.m[r0] !== Math.floor(craftQ(q0) * .5)) throw new Error("Epic recycling should give 50 % of the recipe");
+    if (g.ec !== Math.round((enchCost({ id: it.id, e: 0 }) + enchCost({ id: it.id, e: 1 })) / 2)) throw new Error("Recycling gives back half the enchant cost");
+    fuse(2); const n = S.items.find(x => x.u === 10);
+    if (!n || n.r !== 3 || n.e !== 5) throw new Error("Fusion should give a legendary piece keeping +5");
+    if (S.items.length !== 2 || !S.items.some(x => x.u === 4)) throw new Error("Fusion must use 3 pieces and never a locked one");
+    const before = S.res[r0] || 0; recycle([S.items.find(x => x.u === 4)]); if ((S.res[r0] || 0) !== before) throw new Error("Locked pieces are never recycled");
+    S.equip = { arme: 10 }; recycle([n]); if (!S.items.some(x => x.u === 10)) throw new Error("Worn pieces are never recycled");
+  }`, ctx);
+});
+
+test("32. Agilité au-delà de la vitesse maximale, équilibre défense / attaque en fin de partie", () => {
+  vm.runInContext(`{
+    S = fresh(); S.cls = "guerrier"; S.lvl = 50; S.alloc.agi = 0; if (stats().xtra !== 0) throw new Error("No extra hits without agility points");
+    S.alloc.agi = 30; if (stats().xtra !== 0) throw new Error("No extra hits before reaching max attack speed");
+    S.alloc.agi = 4000; const st = stats(); if (st.interval > .3 + 1e-9 || Math.abs(st.xtra - AGI_X / 2) > 1e-9) throw new Error("Max speed reached: AGI_H points give half of AGI_X extra hits, got " + st.xtra);
+    S.alloc.agi = 1e9; if (!(stats().xtra < AGI_X)) throw new Error("Extra hits stay below AGI_X");
+    const d1 = stats().dps; AGI_X = 0; const d0 = stats().dps; AGI_X = 1.5; if (!(d1 > d0)) throw new Error("Extra hits should raise DPS");
+    if (!(CLASSES.peste.lateDmg[0] < 0 && CLASSES.invoc.lateDmg[0] > 0)) throw new Error("Late-game Druide nerf / Invocateur buff");
+    const LD = CLASSES.peste.lateDmg; S = fresh(); S.cls = "peste"; S.lvl = 2000; const p2h = stats().hit; CLASSES.peste.lateDmg = null; const p0 = stats().hit; CLASSES.peste.lateDmg = LD;
+    if (Math.abs(p2h / p0 - (1 + LD[0])) > 1e-9) throw new Error("Druide late damage should apply fully from level 1000");
+    /* règle d'équilibre : défense élevée = attaque basse, défense basse = attaque élevée (bonus/malus de fin de partie) */
+    const ld = k => (CLASSES[k].lateDmg || [0])[0];
+    if (!(ld("gardien") < 0 && ld("guerrier") < 0 && ld("berserk") < 0 && ld("geo") < 0)) throw new Error("Solid classes lose damage late");
+    if (!(ld("archer") > 0 && ld("mage") > 0 && ld("ombre") > 0 && ld("invoc") > 0 && ld("chrono") > 0)) throw new Error("Fragile classes gain damage late");
+    const lh = k => (CLASSES[k].lateHp || [0])[0];
+    if (!(lh("gardien") < -.6 && lh("guerrier") < -.6 && lh("berserk") < -.6 && lh("geo") < -.6)) throw new Error("Solid classes lose about 2/3 of their HP late");
+    if (!(lh("pillard") < 0 && lh("peste") < 0 && lh("alchi") < 0 && lh("mage") === 0)) throw new Error("Medium classes lose some HP, fragile ones nothing");
+    S = fresh(); S.cls = "gardien"; S.lvl = 2000; const hA = stats().maxHp; const H = CLASSES.gardien.lateHp; CLASSES.gardien.lateHp = null; const hB = stats().maxHp; CLASSES.gardien.lateHp = H;
+    if (Math.abs(hA / hB - (1 + H[0])) > .001) throw new Error("lateHp should scale max HP");
+    S = fresh(); S.cls = "lame"; S.lvl = 300; S.combo = 0; const l0 = stats().hit; const k = CLASSES.lame.idleDmg; CLASSES.lame.idleDmg = null; const ln = stats().hit;
+    S.combo = 60; const c1 = stats().hit; CLASSES.lame.idleDmg = k; const c2 = stats().hit;
+    if (Math.abs(l0 / ln - 1 - k[0]) > 1e-9 || Math.abs(c2 / c1 - 1) > 1e-9) throw new Error("Lame-danseuse: +21 % without combo, nothing from 50 combo");
   }`, ctx);
 });
 
