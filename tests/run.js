@@ -1096,6 +1096,10 @@ test("33. Tour plus dangereuse quand on dÃ©passe les monstres, vol de vie limitÃ
     S.lvl = 5000; if (towerAtkK(10) !== TOWER_KMAX) throw new Error("Tower attack bonus is capped");
     S.lvl = 1514; const k = towerAtkK(270); if (!(k > 2 && k < TOWER_KMAX)) throw new Error("Tower attack bonus near the end game, got " + k);
     S.mode = "tour"; S.tower = { best: 270, cur: 270 }; if (towerPress() !== 1) throw new Error("Tower pressure full near the end game");
+    { const s0 = S; S = fresh(); S.cls = "peste"; S.combo = 0; if (dotMax("poison") !== DOTS.poison.max) throw new Error("No extra poison stacks without combo");
+      S.combo = 150; if (dotMax("poison") !== 55 || dotMax("brulure") !== 16) throw new Error("Druid poison stacks grow fully with combo, its burn by half");
+      S.cls = "ombre"; if (dotMax("poison") !== 32 || dotMax("brulure") !== 16) throw new Error("Other classes get half the extra poison/burn stacks");
+      S.cls = "chrono"; if (dotMax("gelure") !== DOTS.gelure.max) throw new Error("Only poison and burn grow with combo"); S = s0; }
     S.lvl = 100; if (towerPress() !== 0) throw new Error("No tower pressure while under the monsters' level"); S.mode = "zone"; if (towerPress() !== 0) throw new Error("No pressure outside the tower");
     S = fresh(); S.cls = "berserk"; S.lvl = 500; S.mon = { id: Object.keys(MON)[0], lvl: 1, hp: 1e30, max: 1e30, atk: 1, xp: 1, ecus: 1 };
     const mh = stats().maxHp; S.hp = 1; S.time = 100; hitMon.lb = 0; hitMon.lt = 100; S.buffs = [];
