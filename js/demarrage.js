@@ -1,6 +1,7 @@
 /* Démarrage : chargement de la sauvegarde, grand écran, lancement des boucles. */
 /* ================= Démarrage ================= */
-let lastT=performance.now(),lastPanel=0,lastAch=0,lastSave=Date.now(),paused=false,started=false;
+const PANEL_EVERY={coll:2000,atelier:2000,inv:1200,rank:2000};
+let lastT=performance.now(),tDebt=0,lastPanel=0,lastAch=0,lastSave=Date.now(),paused=false,started=false;
 
 /* Colonne de droite : objectifs et journal, plus les statistiques en direct sur grand écran.
    Les potions restent dans la barre d'action du monde (index.html). */
@@ -32,11 +33,14 @@ function loop(){
   const now=performance.now();
   if(!S||!S.cls||document.hidden){lastT=now;return}
   let dt=(now-lastT)/1000;lastT=now;
-  if(paused)dt=0;
-  if(dt>120){const s=comeBack(dt);if(s){boot2();if(comeShow(s))showOffline(s)}}
-  else if(dt>0){fx=dt<1;const steps=Math.min(600,Math.ceil(dt/.2));for(let i=0;i<steps;i++)tick(dt/steps);fx=true}
+  if(paused){dt=0;tDebt=0}
+  if(dt>120){tDebt=0;const s=comeBack(dt);if(s){boot2();if(comeShow(s))showOffline(s)}}
+  /* temps de jeu en retard (page bloquée quelques secondes) : rattrapé en douceur, au plus 1,5 s de jeu par passage
+     (environ 15 fois plus vite que le temps réel), au lieu de tout calculer d'un coup */
+  else if(dt>0||tDebt>0){tDebt+=dt;const d=Math.min(tDebt,1.5);tDebt-=d;fx=d<1;const steps=Math.ceil(d/.2);for(let i=0;i<steps;i++)tick(d/steps);fx=true}
   live();if(now-lastAch>1000){lastAch=now;checkAch();ensureQuests();checkTips();liveStats();histTick()}
-  if(dirty&&now-lastPanel>600){lastPanel=now;renderPanel()}
+  /* onglet ouvert remis à jour pendant le combat : les gros onglets (Collection, Atelier, Inventaire) moins souvent */
+  if(dirty&&now-lastPanel>(PANEL_EVERY[S.tab]||600)){lastPanel=now;renderPanel()}
 }
 function start(data){
   if(started)return;started=true;
@@ -62,7 +66,7 @@ function start(data){
   ACCUEIL.open(()=>{
   if(!S.cls){if(!sceneOn){sceneOn=true;SCENE.init();MONDE.init()}MONDE.zone(ZONES[S.zone||0].id);showCreate();}
   else{const away=Math.max(0,(Date.now()-(S.afkSince||S.last||Date.now()))/1000),sum=comeBack(away);S.afkSince=0;boot2();save();if(comeShow(sum))showOffline(sum)}
-  lastT=performance.now();setInterval(loop,100);setInterval(()=>{if(Date.now()-lastSave>=(S.opt?.saveEvery||10)*1000){lastSave=Date.now();save()}},1000);
+  lastT=performance.now();setInterval(loop,100);setInterval(()=>{if(Date.now()-lastSave>=(S.opt?.saveEvery||10)*1000){lastSave=Date.now();IDLE.add("save",save)}},1000);   /* sauvegarde régulière : quand le navigateur est libre */
   });
 }
 start();

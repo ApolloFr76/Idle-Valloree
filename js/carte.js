@@ -34,14 +34,19 @@ const CARTE=(()=>{
     R.forEach((row,j)=>{let i=0;while(i<w){const c=row[i];if(c==="."){i++;continue}let k=i;while(k<w&&row[k]===c)k++;o+=`<rect x="${(x0+i*sc).toFixed(1)}" y="${(y0+j*sc).toFixed(1)}" width="${(k-i)*sc}" height="${sc}" fill="${C[c]}"></rect>`;i=k}});return o}
   function deco(id,x,y){return(DEC[id]||[]).map(([n,dx,dy,sc])=>n==="etang"?`<ellipse cx="${x+dx}" cy="${y+dy}" rx="7" ry="2.5" fill="#4a90b0"></ellipse>`:n==="dune"?`<ellipse cx="${x+dx}" cy="${y+dy}" rx="9" ry="3.5" fill="#d9a85a"></ellipse>`:spr(n,x+dx,y+dy,sc)).join("")}
   let cur=null,pos=null,raf=0,heroK="";
+  /* sols et petits décors des 12 mondes : une seule image (au lieu d'environ 250 éléments dans la page), refaite seulement
+     quand un monde apparaît sur la carte */
+  let bgK="",bgU="";
+  function bgUrl(pts){const k=ZONES.map((z,i)=>hidden(i)?0:1).join("");if(k===bgK)return bgU;bgK=k;let s="";
+    ZONES.forEach((z,i)=>{const x0=i?(pts[i-1].x+pts[i].x)/2:2,x1=i<N()-1?(pts[i].x+pts[i+1].x)/2:W-2,hd=hidden(i);
+      s+=`<rect x="${x0.toFixed(1)}" y="2" width="${(x1-x0).toFixed(1)}" height="${H-4}" fill="${hd?"#d8c69c":SOL[z.id]||"#a6d46f"}" opacity=".55"/>`});
+    ZONES.forEach((z,i)=>{const p=pts[i],up=p.y>=44&&i>0,dy=up?-16:30;s+=`<g${hidden(i)?' opacity=".35" style="filter:grayscale(1) sepia(.5)"':""}>${deco(z.id,p.x,p.y+dy)}</g>`});
+    bgU="data:image/svg+xml;charset=utf-8,"+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${W*4}" height="${H*4}" shape-rendering="crispEdges">${s}</svg>`);return bgU}
   const open=i=>{const b=S.zoneBosses||{};return S.lvl>=ZONES[i].lvl[0]&&(i===0||!!b[i-1])},hidden=i=>i>1&&S.lvl<ZONES[i].lvl[0];
   function el(){let m=$("wmap");if(!m){const z=$("zones");if(!z)return null;m=document.createElement("div");m.id="wmap";m.className="wmap";z.parentNode.insertBefore(m,z)}return m}
   function nodes(){let last=0;for(let i=0;i<N();i++)if(open(i))last=i;
     const pts=ZONES.map((z,i)=>P(i)),line=(a,b)=>pts.slice(a,b+1).map(p=>p.x+","+p.y).join(" ");
-    let h=`<rect x="1" y="1" width="${W-2}" height="${H-2}" class="wbg"></rect>`;
-    ZONES.forEach((z,i)=>{const x0=i?(pts[i-1].x+pts[i].x)/2:2,x1=i<N()-1?(pts[i].x+pts[i+1].x)/2:W-2,hd=hidden(i);
-      h+=`<rect x="${x0.toFixed(1)}" y="2" width="${(x1-x0).toFixed(1)}" height="${H-4}" fill="${hd?"#d8c69c":SOL[z.id]||"#a6d46f"}" class="wsol"></rect>`});
-    ZONES.forEach((z,i)=>{const p=pts[i],up=p.y>=44&&i>0,dy=up?-16:30;h+=`<g class="wdec${hidden(i)?" fog":""}">${deco(z.id,p.x,p.y+dy)}</g>`});
+    let h=`<rect x="1" y="1" width="${W-2}" height="${H-2}" class="wbg"></rect><image href="${bgUrl(pts)}" x="0" y="0" width="${W}" height="${H}" class="wimg"></image>`;
     h+=`<polyline points="${line(0,N()-1)}" class="wpath off"></polyline>${last>0?`<polyline points="${line(0,last)}" class="wpath"></polyline>`:""}`;
     ZONES.forEach((z,i)=>{const p=pts[i],o=open(i),hd=hidden(i),beat=(S.zoneBosses||{})[i];
       h+=`<g class="wnode${o?" ok":" lock"}${i===S.zone?" here":""}" ${o?`data-a="wmGo" data-i="${i}"`:""} data-tip="z:${i}" role="${o?"button":"img"}" aria-label="${hd?"Monde inconnu":esc(z.name)}${o?"":" (verrouillé)"}">

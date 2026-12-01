@@ -11,16 +11,28 @@ const MONDE=(()=>{
   const{Spr,prop,rng,rgb,mix,TH,DARK,LIGHT,INK}=PX.kit;
   /* outils communs et décors des mondes : js/biomes/outils.js et js/biomes/*.js */
   const{calm,R,TAU,css,wave,wset,wblit,wget,ellipse,deco,FARH,MIDH,WALLH,TM,GH,PY,mkClouds,BIOME,tumbleF,REC,AST}=MK;
-  function makeLayers(zid){return(BIOME[zid]||BIOME.prairie)(zid)}
+  /* Les décors déjà peints sont gardés (4 mondes au plus) : revenir dans un monde visité est immédiat. */
+  const LC=new Map();
+  function keep(zid,l){LC.set(zid,l);for(const k of [...LC.keys()]){if(LC.size<=4)break;if(LC.get(k)!==L&&k!==zid)LC.delete(k)}return l}
+  function makeLayers(zid){let l=LC.get(zid);if(l){LC.delete(zid);LC.set(zid,l);return l}return keep(zid,(BIOME[zid]||BIOME.prairie)(zid))}
+  /* Peintre en arrière-plan (js/decor-worker.js) : le décor d'un monde est peint hors du jeu, qui ne se fige plus du tout.
+     Indisponible (page ouverte en fichier local, vieux navigateur, erreur) : on revient à la peinture dans la page. */
+  let WK=null,wkOff=false;const wkWait=new Map();
+  function worker(){if(WK||wkOff)return WK;try{if(typeof OffscreenCanvas==="undefined"||typeof createImageBitmap==="undefined"||location.protocol==="file:")throw 0;
+      WK=new Worker("js/decor-worker.js");WK.onmessage=e=>{const{id,L:l,err}=e.data||{},cb=wkWait.get(id)||[];wkWait.delete(id);if(err||!l){wkFail();cb.forEach(f=>f(false));return}if(!LC.has(id))keep(id,l);cb.forEach(f=>f(true))};
+      WK.onerror=()=>wkFail()}catch(e){wkOff=true;WK=null}return WK}
+  function wkFail(){wkOff=true;try{WK&&WK.terminate()}catch(e){}WK=null;const w=[...wkWait.values()];wkWait.clear();w.forEach(L=>L.forEach(f=>f(false)))}
+  /* demande le décor id ; done(ok) est appelée quand il est prêt (ok=false : le peintre n'a pas pu, à faire dans la page) */
+  function paint(id,done){if(LC.has(id)){done(true);return}const w=worker();if(!w){done(false);return}const L0=wkWait.get(id);if(L0){L0.push(done);return}wkWait.set(id,[done]);w.postMessage(id)}
 
   /* ---------- État ---------- */
-  let cv=null,ctx=null,wc=null,wx=null,P=4,W=0,H=0,FY=0,GT=0,CT=0,zid=null,L=null,ro=null,lastT=0,skyKey="",skyCv=null;
+  let cv=null,ctx=null,wc=null,wx=null,bk=null,bkx=null,bkT=0,bkKey="",P=4,W=0,H=0,FY=0,GT=0,CT=0,zid=null,L=null,ro=null,lastT=0,skyKey="",skyCv=null;
   let cam=0,camFrom=0,camTo=0,walkT0=0,walkMs=0;
   let birds=[],flies=[],shadows=[],puffs=[],tumbles=[],gusts=[],flakes=[],gulls=[],bolt=null,schools=[],jellies=[],plume=[],bombs=[],erupt=4,debris=[],bossOn=false,lbT=0;
   const drops=[];
 
   function resize(){const a=$("arena");if(!a||!cv)return;const w=a.clientWidth,h=a.clientHeight;if(!w||!h)return;
-    P=w<640?3:4;W=Math.ceil(w/P);H=Math.ceil(h/P);cv.width=W;cv.height=H;cv.style.width=W*P+"px";cv.style.height=H*P+"px";wc.width=W;wc.height=H;
+    P=w<640?3:4;W=Math.ceil(w/P);H=Math.ceil(h/P);cv.width=W;cv.height=H;cv.style.width=W*P+"px";cv.style.height=H*P+"px";wc.width=W;wc.height=H;bk.width=W;bk.height=H;bkKey="";
     /* grand écran : le décor (ciel compris) garde au plus ~540 px au-dessus des pieds, le reste est du sol */
     const feet=P===4?Math.max(Math.min(104,Math.round(h*.21)),h-540):Math.max(78,h-440);FY=H-Math.round(feet/P);GT=FY-(PY-TM);a.style.setProperty("--feet",(H-FY)*P+"px");a.style.setProperty("--px",P);skyKey="";
     /* CT : bas de l'en-tête quand il recouvre le bandeau (la voûte du bois commence juste dessous) */
@@ -193,27 +205,35 @@ const MONDE=(()=>{
   function glow(g,t,ph){const k0=ph==="night"?1.6:ph==="cave"?1.1:ph==="day"?.25:.7;L.meta.glow.forEach(m=>{const f=m.f||1,img=f===1?L.ground:f===.5?L.wall:f===.08?L.far:L.mid,w=f===1?L.gW:img.width,o=((Math.round(cam*f)%w)+w)%w,gy=f===1?GT-TM:f===.5?GT-L.wall.height+3:f===.08?GT-L.far.height-4:GT-L.mid.height+2,sz=m.s||1;
     for(let k=-1;k<=Math.ceil(W/w);k++){const x=Math.round(m.x+k*w-o),y=gy+m.y;if(x<-12||x>W+12)continue;
       const a=k0*(m.fl?.8+.2*Math.sin(t/90+m.ph)*Math.sin(t/37+m.ph*2):.55+.45*Math.sin(t/900+m.ph));if(!m.cs)m.cs=css(m.c,1).replace(",1)","");
-      if(sz>1)for(const[rr,al]of[[9*sz,.07],[6*sz,.09]]){g.fillStyle=m.cs+","+(a*al).toFixed(3)+")";const R2=Math.round(rr);for(let dy=-R2;dy<=R2;dy++){const hw=Math.round(Math.sqrt(R2*R2-dy*dy));g.fillRect(x-hw,y+dy,hw*2+1,1)}}
-      g.fillStyle=m.cs+","+(a*.16).toFixed(3)+")";g.fillRect(x-4,y-2,9,5);g.fillRect(x-3,y-3,7,7);g.fillStyle=m.cs+","+(a*.28).toFixed(3)+")";g.fillRect(x-2,y-1,5,3)}})}
+      const hs=haloSpr(m.cs,sz);g.globalAlpha=Math.min(1,a/HALO_K);g.drawImage(hs,x-hs.o,y-hs.o);g.globalAlpha=1}})}
+  /* halo d'un champignon peint une fois (par couleur et taille), puis posé avec la transparence du moment */
+  const HALO={},HALO_K=1.6;
+  function haloSpr(cs,sz){const k=cs+sz;if(HALO[k])return HALO[k];const R0=sz>1?Math.round(9*sz):4,c=document.createElement("canvas");c.width=c.height=2*R0+1;const g=c.getContext("2d"),x=R0,y=R0;
+    if(sz>1)for(const[rr,al]of[[9*sz,.07],[6*sz,.09]]){g.fillStyle=cs+","+(HALO_K*al).toFixed(3)+")";const R2=Math.round(rr);for(let dy=-R2;dy<=R2;dy++){const hw=Math.round(Math.sqrt(R2*R2-dy*dy));g.fillRect(x-hw,y+dy,hw*2+1,1)}}
+    g.fillStyle=cs+","+(HALO_K*.16).toFixed(3)+")";g.fillRect(x-4,y-2,9,5);g.fillRect(x-3,y-3,7,7);g.fillStyle=cs+","+(HALO_K*.28).toFixed(3)+")";g.fillRect(x-2,y-1,5,3);c.o=R0;return HALO[k]=c}
 
   /* ---------- Image ---------- */
   function draw(t,dt){if(!ctx||!L||!W)return;const ph=L.cave?"cave":phase(),moving=!calm();
     if(moving&&walkMs){const k=Math.min(1,(t-walkT0)/walkMs),e=k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2;cam=camFrom+(camTo-camFrom)*e;if(k>=1){walkMs=0;$("arena").classList.remove("walking")}}
     if(moving)updLife(dt,t,ph);
+    /* ciel (dégradé, astres, aurore, nuages) : il bouge lentement, il est repeint à part, moins souvent (réglage Performances) */
+    {const sk=PERF.get().sky,k=ph+W+"x"+H+(bossOn?"b":"")+(L.storm?"s":"")+zid;
+     if(sk===0||walkMs||k!==bkKey||t-bkT>=sk||t<bkT){bkT=t;bkKey=k;const ctx=bkx;ctx.clearRect(0,0,W,H);
     ctx.drawImage(skyCanvas(ph),0,0);
-    /* soleil ou lune et étoiles (rien sous terre) */
-    if(L.cave){}
-    else if(L.under)surface(ctx,t,ph,moving);
-    else if(L.volcano){}
-    else if(L.astral)starsky(ctx,t,ph,moving);
-    else if(L.abyss)voidsky(ctx,t,moving);
-    else if(ph==="night"){const r=rng(5);for(let i=0;i<46;i++){const x=r()*W|0,y=r()*Math.max(10,GT-30)|0,tw=Math.sin(t/600+i*1.7)>.6;ctx.fillStyle=tw?"#ffffff":"rgba(210,225,255,.7)";ctx.fillRect(x,y,1,1)}
-      const mx=Math.round(W*.8),my=24;ctx.fillStyle="#f6f0d6";ctx.fillRect(mx-3,my-4,7,9);ctx.fillRect(mx-4,my-3,9,7);ctx.fillStyle="#d8d0b0";ctx.fillRect(mx-1,my-1,2,2);ctx.fillRect(mx+2,my+1,1,1)}
-    else{const sx=Math.round(W*(ph==="dawn"?.14:ph==="dusk"?.86:.8)),sy=ph==="day"?24:Math.max(24,GT-44);ctx.fillStyle="rgba(255,240,170,.25)";ctx.fillRect(sx-7,sy-5,15,11);ctx.fillRect(sx-5,sy-7,11,15);
-      ctx.fillStyle=ph==="day"?"#fff4b0":"#ffcf8a";ctx.fillRect(sx-4,sy-3,9,7);ctx.fillRect(sx-3,sy-4,7,9)}
-    if(L.aurora&&ph==="night")aurora(ctx,t,moving);
-    /* nuages */
-    ctx.globalAlpha=ph==="night"?.35:bossOn?.6:.95;L.clouds.forEach((c,i)=>{const per=W+140,x=(((i*per/4+t*(.0016+i*.0005)*(moving?1:0)+cam*.05)%per)+per)%per;ctx.drawImage(c,Math.round(W+40-x),18+((i*11)%Math.max(8,GT-70)))});ctx.globalAlpha=1;
+      /* soleil ou lune et étoiles (rien sous terre) */
+      if(L.cave){}
+      else if(L.under)surface(ctx,t,ph,moving);
+      else if(L.volcano){}
+      else if(L.astral)starsky(ctx,t,ph,moving);
+      else if(L.abyss)voidsky(ctx,t,moving);
+      else if(ph==="night"){const r=rng(5);for(let i=0;i<46;i++){const x=r()*W|0,y=r()*Math.max(10,GT-30)|0,tw=Math.sin(t/600+i*1.7)>.6;ctx.fillStyle=tw?"#ffffff":"rgba(210,225,255,.7)";ctx.fillRect(x,y,1,1)}
+        const mx=Math.round(W*.8),my=24;ctx.fillStyle="#f6f0d6";ctx.fillRect(mx-3,my-4,7,9);ctx.fillRect(mx-4,my-3,9,7);ctx.fillStyle="#d8d0b0";ctx.fillRect(mx-1,my-1,2,2);ctx.fillRect(mx+2,my+1,1,1)}
+      else{const sx=Math.round(W*(ph==="dawn"?.14:ph==="dusk"?.86:.8)),sy=ph==="day"?24:Math.max(24,GT-44);ctx.fillStyle="rgba(255,240,170,.25)";ctx.fillRect(sx-7,sy-5,15,11);ctx.fillRect(sx-5,sy-7,11,15);
+        ctx.fillStyle=ph==="day"?"#fff4b0":"#ffcf8a";ctx.fillRect(sx-4,sy-3,9,7);ctx.fillRect(sx-3,sy-4,7,9)}
+      if(L.aurora&&ph==="night")aurora(ctx,t,moving);
+      /* nuages */
+      ctx.globalAlpha=ph==="night"?.35:bossOn?.6:.95;L.clouds.forEach((c,i)=>{const per=W+140,x=(((i*per/4+t*(.0016+i*.0005)*(moving?1:0)+cam*.05)%per)+per)%per;ctx.drawImage(c,Math.round(W+40-x),18+((i*11)%Math.max(8,GT-70)))});ctx.globalAlpha=1;}
+     ctx.drawImage(bk,0,0)}
     /* le paysage, teinté selon l'heure */
     const g=wx;g.clearRect(0,0,W,H);
     const MY=GT-L.mid.height+2;const ZAP=L.storm&&bolt&&!calm()&&(bolt.t<.08||(bolt.t>.16&&bolt.t<.24));if(L.heat&&ph==="day"&&moving)heatBand(g,L.far,.08,GT-L.far.height-4,t);else band(g,L.far,.08,GT-L.far.height-4);if(ZAP)drawBolt(g);if(L.volcano)volcano(g,t);if(L.isles)isles(g,t,moving);band(g,L.mid,.22,MY);if(L.meta.lh)beam(g,t,ph,MY);if(L.meta.falls)falls(g,t,MY);
@@ -253,7 +273,9 @@ const MONDE=(()=>{
   function addDrop(html,kind,rare){if(!fx||calm()||!cv||!W)return false;const m=$("monBtn"),a=A();if(!m||!a)return false;const ar=a.getBoundingClientRect(),mr=m.getBoundingClientRect();
     if(drops.length>40)collect(drops[0]);
     const sx=(mr.left-ar.left+mr.width*R(.3,.7))/P,sy=(mr.top-ar.top+mr.height*R(.3,.6))/P,x=cam+sx+R(-10,24),y=FY+R(-3,5);
-    const e=document.createElement("div");e.className="gdrop "+kind+(rare?" rare":"");e.innerHTML=kind==="coin"?'<span class="coin"></span>':html;dropBox().appendChild(e);
+    const e=document.createElement("div");e.className="gdrop "+kind+(rare?" rare":"");e.innerHTML=kind==="coin"?'<span class="coin"></span>':html;
+    /* butin rare : rayon de lumière à la couleur de sa rareté (trophée : légendaire, matériau rare : épique) */
+    if(rare){const b=document.createElement("i");b.className="lbeam";b.style.setProperty("--c",rare===2?RAR[3].c:RAR[2].c);e.appendChild(b)}dropBox().appendChild(e);
     const d={e,x,y,kind,t0:performance.now(),up:false};drops.push(d);place(d);
     const dx=(sx+cam-x)*P,dy=(sy-y)*P;e.firstElementChild&&e.firstElementChild.animate([{transform:`translate(${dx}px,${dy}px)`},{transform:`translate(${dx*.45}px,${dy-40-(rare?30:0)}px)`,offset:.45},{transform:"translate(0,0)",offset:.8},{transform:"translate(0,-6px)",offset:.9},{transform:"translate(0,0)"}],{duration:rare?760:560,easing:"ease-out"});
     return true}
@@ -274,16 +296,35 @@ const MONDE=(()=>{
       if(b){$("bbName").textContent=MON[S.mon.id].name;if(fx&&!calm()){const l=$("letterbox");l.classList.remove("on");void l.offsetWidth;l.classList.add("on");clearTimeout(lbT);lbT=setTimeout(()=>l.classList.remove("on"),2600)}birds.forEach(x=>{if(x.st==="sol"){x.st="vol";x.vx=R(-20,30);x.vy=R(-40,-26)}})}}
     if(b){const p=Math.max(0,S.mon.hp/S.mon.max*100);$("bbFill").style.width=p+"%";SCENE.lag("bbLag",p);$("bbTxt").textContent=`${fmt(Math.max(0,S.mon.hp))} / ${fmt(S.mon.max)}`;$("bbName").textContent=(S.mon.shiny?"✦ ":"")+MON[S.mon.id].name}}
 
+  /* ---------- Changement de monde : nouveaux plans ; la couleur du sol sert de fond de page ---------- */
+  let fadeT=0;
+  function setLayers(id){L=makeLayers(id);birds=[];shadows=[];puffs=[];tumbles=[];gusts=[];flies=[];flakes=[];gulls=[];bolt=null;schools=[];jellies=[];plume=[];bombs=[];erupt=4;debris=[];drops.splice(0).forEach(d=>d.e.remove());
+    const c=css(L.G[0]);document.body.style.backgroundImage="none";document.body.style.backgroundColor=c;document.documentElement.style.backgroundColor=c}
+
   /* ---------- Boucle ---------- */
-  function loop(t){if(!S)return;const dt=Math.min(.1,(t-(lastT||t))/1000);lastT=t;
+  /* le décor (herbes, nuages, petites bêtes) est repeint 30 fois par seconde en Normal, 20 en Économie, à chaque image en Qualité ;
+     pendant la marche, à chaque image pour que le défilement reste fluide. Héros et monstres gardent leurs 60 images par seconde. */
+  function loop(t){if(!S)return;const p=PERF.get();if(p.deco&&!walkMs&&L&&t-lastT<p.deco-2&&t>=lastT){updDrops(t);bossCheck();return}
+    const dt=Math.min(.1,(t-(lastT||t))/1000);lastT=t;
     if(UI.covered()){SITE.draw(t,dt);return}if(!L)MONDE.zone(ZONES[(S&&S.zone)||0].id);if(cv&&(cv.width!==W||!W))resize();draw(t,dt);updDrops(t);bossCheck();SITE.draw(t,dt)}
 
   return{
-    init(){cv=$("wcv");if(!cv)return;ctx=cv.getContext("2d");wc=document.createElement("canvas");wx=wc.getContext("2d");
+    init(){cv=$("wcv");if(!cv)return;ctx=cv.getContext("2d");wc=document.createElement("canvas");wx=wc.getContext("2d");bk=document.createElement("canvas");bkx=bk.getContext("2d");
       if(window.ResizeObserver){ro=new ResizeObserver(resize);ro.observe($("arena"))}addEventListener("resize",resize);resize();if(!L)MONDE.zone(ZONES[(S&&S.zone)||0].id);draw(performance.now(),0);FRAME.add(loop)},
     /* changement de zone : nouveaux plans ; la couleur du sol sert de fond de page */
-    zone(id){if(id===zid&&L)return;zid=id;L=makeLayers(id);birds=[];shadows=[];puffs=[];tumbles=[];gusts=[];flies=[];flakes=[];gulls=[];bolt=null;schools=[];jellies=[];plume=[];bombs=[];erupt=4;debris=[];drops.splice(0).forEach(d=>d.e.remove());
-      const c=css(L.G[0]);document.body.style.backgroundImage="none";document.body.style.backgroundColor=c;document.documentElement.style.backgroundColor=c},
+    zone(id){if(id===zid&&L)return;zid=id;
+      /* changement de monde : l'équipe se met en marche, fondu au noir (le décor est peint pendant le fondu s'il ne l'est pas déjà),
+         puis le nouveau monde apparaît */
+      if(L&&cv&&!calm()){MONDE.walk();cv.classList.add("wfade");A().classList.add("wfading");clearTimeout(fadeT);let ready=false,faded=false;
+        const show=()=>{if(zid===id)setLayers(id);requestAnimationFrame(()=>{cv.classList.remove("wfade");setTimeout(()=>A().classList.remove("wfading"),220)})},go=()=>{if(ready&&faded)show()};
+        paint(id,()=>{ready=true;go()});fadeT=setTimeout(()=>{faded=true;go()},200);return}
+      if(!L||LC.has(id)||!worker()){setLayers(id);return}
+      /* « Réduire les animations » : pas de fondu, l'ancien décor reste affiché le temps de peindre le nouveau */
+      paint(id,()=>{if(zid===id)setLayers(id)})},
+    /* prépare le décor d'un monde pendant les temps calmes, sans l'afficher */
+    prep(id){if(!id||LC.has(id))return;paint(id,ok=>{if(!ok)IDLE.add("decor:"+id,()=>{if(!LC.has(id))makeLayers(id)})})},
+    has(id){return LC.has(id)},
+    bg(){return !!worker()},
     /* l'équipe avance jusqu'à l'endroit où se tenait le monstre */
     walk(){const h=$("ahero"),m=$("monBtn");let step=60;if(h&&m&&!h.hidden){const a=h.getBoundingClientRect(),b=m.getBoundingClientRect();if(a.width&&b.width)step=Math.max(30,(b.left+b.width/2-a.left-a.width/2)/P)}
       if(calm()){cam+=step;return}camFrom=cam;camTo=(walkMs?camTo:cam)+step;walkT0=performance.now();walkMs=750;$("arena").classList.add("walking")},

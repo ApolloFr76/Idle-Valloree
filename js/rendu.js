@@ -1,6 +1,11 @@
 /* Rendu commun : arène, barres, sorts, journal, liste des onglets, glisser-déposer, renderPanel. */
 /* ================= Rendu ================= */
-function floatNum(txt,cls){const dn=S.opt&&S.opt.dmgNums;if(dn==="none"||dn==="crit"&&!/crit|heal/.test(cls))return;const e=document.createElement("div");e.className="float "+cls;e.textContent=txt;
+/* chiffres flottants. Les coups ordinaires (v donné) du même genre arrivés en moins de 0,2 s s'additionnent dans un seul chiffre
+   (« 12 k ×3 ») : beaucoup moins d'éléments à l'écran quand les coups pleuvent. Les critiques restent à part. */
+let fnG=null;
+function floatNum(txt,cls,v){const dn=S.opt&&S.opt.dmgNums;if(dn==="none"||dn==="crit"&&!/crit|heal/.test(cls))return;
+  if(v!=null){const t=performance.now();if(fnG&&fnG.cls===cls&&t-fnG.t<200&&fnG.e.isConnected){fnG.v+=v;fnG.n++;fnG.e.textContent=fmt(fnG.v)+" ×"+fnG.n;return}}
+  const e=document.createElement("div");e.className="float "+cls;e.textContent=txt;fnG=v!=null?{cls,v,n:1,t:performance.now(),e}:fnG;
   /* au-dessus du monstre (ou du héros quand il est touché), où qu'ils soient dans le monde */
   const a=$("arena"),tg=$(/hurt/.test(cls)?"ahero":"monBtn");if(tg&&a&&tg.getBoundingClientRect().width){const ar=a.getBoundingClientRect(),r=tg.getBoundingClientRect();e.style.left=(r.left-ar.left+r.width*(.25+Math.random()*.5))+"px";e.style.top=(r.top-ar.top+r.height*(.1+Math.random()*.3))+"px";e.style.bottom="auto"}else e.style.left=(cls==="hurt"?22+Math.random()*10:50+Math.random()*22)+"%";a.appendChild(e);setTimeout(()=>e.remove(),950)}
 function drawHero(){const C=CLASSES[S.cls];{const a=$("ahero");a.hidden=!C;if(C)a.src=PX.hero(S.cls,C.col,"",heroArm())}$("heroBox").innerHTML=C?`${emb(S.cls)}<div><div class="nm">${esc(S.name)}</div><div class="sub">${C.name}</div></div>`:"";if(typeof CARTE!=="undefined")CARTE.draw()}
@@ -9,7 +14,13 @@ function drawHero(){const C=CLASSES[S.cls];{const a=$("ahero");a.hidden=!C;if(C)
 const ZBG=["#57b04a","#1f9a78","#8a9a2e","#8a6ac8","#f0962c","#3d9fe0","#6a86b8","#2fa84a","#1fb0c8","#e2502c","#a88ae0","#5a3f96"];
 function drawZones(){const bosses=S.zoneBosses||{},opts=ZONES.map((z,i)=>{const levelLock=S.lvl<z.lvl[0],bossLock=i>0&&!bosses[i-1],locked=levelLock||bossLock;return i>1&&levelLock?"":`<option value="${i}" style="background:${locked?"#a8977e":ZBG[i]};color:#fff8e6"${i===S.zone?" selected":""}${locked?" disabled":""}>${z.name} · Niv. ${z.lvl[0]}–${z.lvl[1]}${locked?" · verrouillée":""}</option>`}).join("");
   $("zones").innerHTML=`<label class="zsel"><span>Monde</span><select id="zoneSel" style="--zb:${ZBG[S.zone]}" data-tip="z:${S.zone}" aria-label="Choisir le monde">${opts}</select></label>`;
-  MONDE.zone(ZONES[S.zone].id);if(typeof CARTE!=="undefined")CARTE.draw()}
+  MONDE.zone(ZONES[S.zone].id);if(typeof CARTE!=="undefined")CARTE.draw();prepWorlds()}
+/* Temps calmes : images des monstres du monde actuel et du suivant, et décor du monde suivant, préparés d'avance
+   (une petite tâche à la fois, voir IDLE) pour que l'arrivée dans un monde ne fige pas le jeu. */
+let prepT=0;
+function prepWorlds(){const z=S.zone|0;clearTimeout(prepT);if(ZONES[z+1])prepT=setTimeout(()=>{if((S.zone|0)===z)MONDE.prep(ZONES[z+1].id)},MONDE.bg()?3000:20000);   /* décor du monde suivant : peint en arrière-plan après 3 s (20 s s'il faut le peindre dans la page) */
+  for(const i of [z,z+1]){const Z=ZONES[i];if(!Z)continue;
+  for(const m of [...Z.mons,MON["boss_"+i]])if(m)for(const a of ["idle","atk","hurt"])IDLE.add("mon:"+m.id+a,()=>PX.monFrames(m,a))}}
 /* Icône d'élément du monstre : un seul élément gardé d'un monstre à l'autre (mis à jour sur place),
    pour que l'info-bulle reste ouverte et que l'icône ne bouge pas quand les monstres meurent vite. */
 function monIco(){let e=$("mIco");if(!e){e=document.createElement("span");e.id="mIco";e.className="mico";$("mName").before(e)}return e}
@@ -29,7 +40,7 @@ function drawModeBar(){
   if(m==="boss"||m==="tour"){const tot=m==="boss"?bossTime():towerTime(),f=$("mtFill");if(f){f.style.width=Math.max(0,S.timer/tot*100)+"%";$("mtBar").classList.toggle("low",S.timer<8);$("mtTxt").textContent=Math.max(0,Math.ceil(S.timer))+" s"}}
 }
 /* Journal : en grand écran (3e colonne) il remplit toute la hauteur disponible, sinon le nombre de lignes choisi dans les options */
-function renderLog(){const e=$("log"),side=e&&e.parentElement&&e.parentElement.id==="sideCard",L0=S.opt?S.opt.logLines:8,L=side&&L0>0?LOG_MAX:L0,now=Date.now();$("log").hidden=L===0;$("log").innerHTML=S.log.slice(0,L).map(l=>`<div class="${esc(l.c||"w")}${l.t&&now-l.t<700?" new":""}">${logIcon(l)}<span>${sanitizeLogHtml(l.h)}</span></div>`).join("")}
+function renderLog(){const e=$("log"),side=e&&e.parentElement&&e.parentElement.id==="sideCard",L0=S.opt?S.opt.logLines:8,L=side&&L0>0?LOG_MAX:L0,now=Date.now();$("log").hidden=L===0;$("log").innerHTML=S.log.slice(0,L).map(l=>`<div class="${esc(l.c||"w")}${l.t&&now-l.t<1200?" new":""}">${logIcon(l)}<span>${sanitizeLogHtml(l.h)}</span></div>`).join("")}
 /* Compagnons : voir SCENE.drawPals() dans js/scene.js (équipe en formation) */
 /* live() tourne 10 fois par seconde : on n'écrit dans la page que ce qui a changé,
    sinon le navigateur recalcule styles et mise en page pour rien */
@@ -45,9 +56,12 @@ function live(){
   setT($("pHpTxt"),`${fmt(S.hp)} / ${fmt(st.maxHp)}`);setW($("pHpBar"),S.hp/st.maxHp*100);SCENE.lag("pHpLag",S.hp/st.maxHp*100);
   if(S.mon){setT($("mHpTxt"),`${fmt(Math.max(0,S.mon.hp))} / ${fmt(S.mon.max)}`);setW($("mHpBar"),Math.max(0,S.mon.hp/S.mon.max*100));SCENE.lag("mHpLag",Math.max(0,S.mon.hp/S.mon.max*100))}else{setT($("mHpTxt"),"");setW($("mHpBar"),0);SCENE.lag("mHpLag",0)}
   {const pk=$("pk");if(pk)pk.classList.toggle("fade",S.pk&&S.pk.until-S.time<3)}
-  /* objectifs : 3 fois par seconde suffit, et rien quand le journal est replié */
-  drawModeBar();drawPots();if(++liveN%3===0&&!document.body.classList.contains("side-closed"))drawGoals();
+  /* objectifs : une fois par seconde suffit, et rien quand le journal est replié */
+  drawModeBar();drawPots();if(++liveN%10===0&&!document.body.classList.contains("side-closed"))drawGoals();
   {const c=$("combo"),on=S.combo>=1;if(c.hidden===on)c.hidden=!on;if(on){setT($("comboN"),"Combo "+Math.floor(S.combo));setW($("comboBar"),S.combo/comboMax()*100)}}
+  /* aura du combo autour du héros : elle grandit et change de couleur à 20, 50, 100 et 150 */
+  {const cb=S.combo||0,t=cb>=150?4:cb>=100?3:cb>=50?2:cb>=20?1:0;let au=$("haura");if(!au&&t){const h=$("ahero");if(h&&h.parentNode){au=document.createElement("div");au.id="haura";au.className="haura";au.setAttribute("aria-hidden","true");h.parentNode.insertBefore(au,h)}}
+    if(au&&au.dataset.t!==String(t)){au.dataset.t=t;if(t>(+au.dataset.max||0)&&t>1&&fx)replayCls(au,"up");au.dataset.max=t}}
   const ad=allyDps(),buffs=$("buffs");
   {const ko=S.ko>0;if($("ko").hidden===ko){$("ko").hidden=!ko;$("mon").classList.toggle("ko",ko)}if(ko)setT($("koT"),""+Math.ceil(S.ko))}
   const r=S.mon?monRes(MON[S.mon.id].el,st.el):0,elTxt=elChip(st.el,`Vous : ${ELEMS[st.el].n}${S.mon&&st.el!=="neutre"?(r<0?" · efficace":r>0?` · résisté ${r} %`:""):""}`);

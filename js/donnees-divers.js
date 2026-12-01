@@ -10,7 +10,7 @@ const rarOf=i=>RAR[(i&&i.r)||0];
 const SEC_STEP=5,SEC_ASYMP=90;
 const secPct=(n,max=SEC_ASYMP)=>n<=0?0:max*(1-Math.pow(1+n/20,-.25));
 const fmtPct=x=>x.toFixed(1).replace(/\.0$/,"").replace(".",",");
-const SEC={vit:{f:n=>`+${n} % de PV max`},sagesse:{asymp:1,f:n=>`-${fmtPct(n)} % de recharge des sorts`},agi:{asymp:1,f:n=>`${fmtPct(n)} % de chance d'attaquer deux fois`},
+const SEC={vit:{f:n=>`+${n} % de PV max`},sagesse:{asymp:1,f:n=>`-${fmtPct(n)} % de recharge des sorts`},agi:{asymp:1,f:n=>`${fmtPct(n)} % de chance d'attaquer deux fois`+(x=>x>0?` · vitesse maximale atteinte : +${fmtPct(x*100)} % de coups de base en plus`:"")(typeof S!=="undefined"&&S&&S.cls&&typeof stats==="function"?stats().xtra||0:0)},
   feu:{asymp:1,max:500,f:n=>`+${fmtPct(n)} % de dégâts critiques`},   /* rendement décroissant vers +500 % (auparavant +2 % par palier, sans limite) */eau:{f:n=>`+${2*n} Prospection`},terre:{asymp:1,cap:25,f:n=>`-${fmtPct(n)} % de dégâts subis`},air:{f:n=>`+${(n/2).toString().replace(".",",")} % de critique`}};
 const secN=(k,v)=>{const n=Math.floor(Math.max(0,v||0)/SEC_STEP);return SEC[k]&&SEC[k].asymp?Math.min(SEC[k].cap||Infinity,secPct(n,SEC[k].max)):n};   /* cap : plafond net (Terre : 25 % de dégâts subis en moins au plus) */
 const secTxt=(k,v)=>SEC[k]?SEC[k].f(secN(k,v)):"";

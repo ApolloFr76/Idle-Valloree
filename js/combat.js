@@ -31,7 +31,7 @@ const ECHO=[];
 function hitMon(r,kind){
   if(!S.mon||S.ko>0)return;dotProcs(r,kind);if(kind!=="echo"){const t=S.time;ECHO.push([t,r.v]);while(ECHO.length&&ECHO[0][0]<t-6)ECHO.shift()}
   {const stL=dotProcs.st||stats();if(stL.leech&&(kind==="auto"||kind==="click"||kind==="spell")){const mh=stL.maxHp;S.hp=Math.min(mh,S.hp+mh*stL.leech)}}if(fx&&(kind==="click"||kind==="auto"))heroAtk();S.mon.hp-=r.v;inc("dmg",r.v);mx("maxHit",r.v);if(kind==="click"||kind==="spell")sfx(r.crit?"crit":"hit");
-  if(fx){floatNum((r.sup?"SUPER ":"")+fmt(r.v)+(r.crit?" !":""),(r.sup?"crit super ":r.crit?"crit ":"")+(kind==="dot"?"dot ":"")+(r.r<0?"eff":r.r>0?"resi":""));replayCls($("mon"),"hit");if((r.crit||r.v>S.mon.max*.2)&&kind!=="dot")VIE.ouch();if(r.crit&&(kind==="click"||kind==="spell")&&performance.now()-(hitMon.ct||0)>250){hitMon.ct=performance.now();FX.crit()}}
+  if(fx){floatNum((r.sup?"SUPER ":"")+fmt(r.v)+(r.crit?" !":""),(r.sup?"crit super ":r.crit?"crit ":"")+(kind==="dot"?"dot ":"")+(r.r<0?"eff ":r.r>0?"resi ":"")+"el-"+((dotProcs.st||stats()).el||"neutre"),r.crit||r.sup?null:r.v);replayCls($("mon"),"hit");if((r.crit||r.v>S.mon.max*.2)&&kind!=="dot")VIE.ouch();if(r.crit&&(kind==="click"||kind==="spell")&&performance.now()-(hitMon.ct||0)>250){hitMon.ct=performance.now();FX.crit()}}
   if(S.mon.hp<=0)kill();
 }
 /* Attaque de base du héros : animation propre à chaque classe (voir js/anim.js) */
@@ -44,8 +44,10 @@ const FX=(()=>{
   const A=()=>$("arena");
   const rel=el=>{const a=A().getBoundingClientRect(),r=el.getBoundingClientRect();return{x:r.left-a.left,y:r.top-a.top,w:r.width,h:r.height}};
   const add=(cls,x,y,ms,html)=>{const e=document.createElement("div");e.className="fx "+cls;e.style.left=x+"px";e.style.top=y+"px";if(html)e.innerHTML=html;A().appendChild(e);setTimeout(()=>e.remove(),ms);return e};
-  const shake=(big)=>{if(!S.opt.shake||calm())return;const a=A();a.classList.remove("shake","shake2");void a.offsetWidth;a.classList.add(big?"shake2":"shake")};
-  const parts=(x,y,n,cols,spread=60,ms=600,sz=4)=>{if(calm())n=Math.ceil(n/3);n=Math.min(n,40-A().getElementsByClassName("pt").length);   /* 40 particules max à la fois */for(let i=0;i<n;i++){const e=add("pt",x,y,ms);const c=cols[i%cols.length],ang=Math.random()*Math.PI*2,d=spread*(.4+Math.random()*.6),s=sz+(Math.random()*3|0);
+  const shake=(big)=>{if(!S.opt.shake||calm())return;const a=A();a.classList.remove(big?"shake":"shake2");replayCls(a,big?"shake2":"shake")};   /* sans recalcul forcé de la page */
+  /* particules : éléments réutilisés d'un coup à l'autre */
+  const POOL=[],pt=(x,y,ms)=>{const e=POOL.pop()||document.createElement("div");e.className="fx pt";e.style.left=x+"px";e.style.top=y+"px";A().appendChild(e);setTimeout(()=>{e.remove();e.getAnimations().forEach(a=>a.cancel());if(POOL.length<60)POOL.push(e)},ms);return e};
+  const parts=(x,y,n,cols,spread=60,ms=600,sz=4)=>{if(calm())n=Math.ceil(n/3);const pk=PERF.get().parts;n=Math.min(Math.ceil(n*pk),Math.round(40*pk)-A().getElementsByClassName("pt").length);   /* 40 particules max à la fois */for(let i=0;i<n;i++){const e=pt(x,y,ms);const c=cols[i%cols.length],ang=Math.random()*Math.PI*2,d=spread*(.4+Math.random()*.6),s=sz+(Math.random()*3|0);
     e.style.width=e.style.height=s+"px";e.style.background=c;e.animate([{transform:"translate(-50%,-50%)",opacity:1},{transform:`translate(calc(-50% + ${Math.cos(ang)*d}px),calc(-50% + ${Math.sin(ang)*d+20}px))`,opacity:0}],{duration:ms*(.7+Math.random()*.3),easing:"cubic-bezier(.2,.7,.4,1)",fill:"forwards"})}};
   const monBox=()=>{const b=$("monBtn");return b?rel(b):null},heroBox=()=>{const h=$("ahero");return h&&!h.hidden?rel(h):null};
   const banner=(txt,sub,cls,ms=1600)=>{A().querySelectorAll(".fx.banner").forEach(x=>x.remove());const e=add("banner "+cls,0,0,ms,`<b>${txt}</b>${sub?`<span>${sub}</span>`:""}`);e.style.setProperty("--d",ms+"ms");return e};
@@ -59,18 +61,21 @@ const FX=(()=>{
       const h=$("ahero");if(h)replayCls(h,"hurt");const hb=heroBox();if(hb){add("claw",hb.x+hb.w*.55,hb.y+hb.h*.3,300);parts(hb.x+hb.w*.6,hb.y+hb.h*.45,5,["#ff5a4a","#ffb0a0"],34,400,3)}},
     dodge(){if(!fx)return;const h=$("ahero");if(h)replayCls(h,"dodge")},
     heal(){if(!fx)return;const hb=heroBox();if(!hb)return;for(let i=0;i<9;i++){const e=add(i%3?"healorb":"healstar",hb.x+hb.w*(.15+Math.random()*.7),hb.y+hb.h*(.35+Math.random()*.55),1200);e.style.animationDelay=(i*70)+"ms"}},
-    spawn(boss){if(!fx)return;const mb=$("mon");mb.classList.remove("spawn","bspawn");void mb.offsetWidth;if(boss||S.mode!=="zone")mb.classList.add(boss?"bspawn":"spawn");const m=monBox();if(m)add("puff",m.x+m.w/2,m.y+m.h*.85,420);
-      if(boss){const d=MON[S.mon.id];banner("Boss !",d.name,"boss",1700);replayCls(A(),"bossflash");shake(true);sfx("event")}},
+    spawn(boss){if(!fx)return;const mb=$("mon");mb.classList.remove(boss?"spawn":"bspawn");if(boss||S.mode!=="zone")replayCls(mb,boss?"bspawn":"spawn");else mb.classList.remove("spawn","bspawn");const m=monBox();if(m)add("puff",m.x+m.w/2,m.y+m.h*.85,420);
+      if(boss){const d=MON[S.mon.id];banner("Boss !",d.name,"boss",1700);replayCls(A(),"bossflash");shake(true);sfx("event");if(!calm())setTimeout(()=>{if(S.mon&&MON[S.mon.id].boss){SCENE.monRoar();shake(false)}},450)}},
     death(boss){if(!fx)return;const b=$("monBtn"),m=monBox();if(!b||!m||!b.firstElementChild)return;const g=add("ghost",m.x,m.y,520,b.innerHTML);g.style.width=m.w+"px";g.style.height=m.h+"px";
-      const cx=m.x+m.w/2,cy=m.y+m.h/2;parts(cx,cy,boss?26:12,boss?["#ffd36a","#fff","#ff8a3c","#c9a8ff"]:["#fff6d8","#c4a878","#ffffff"],boss?120:70,boss?900:550,boss?5:4);add("poof",cx,cy,500);
+      const cx=m.x+m.w/2,cy=m.y+m.h/2,mc=S.mon&&MON[S.mon.id]?MON[S.mon.id].c:"#c4a878";parts(cx,cy,boss?26:12,boss?["#ffd36a","#fff",mc,"#ff8a3c","#c9a8ff"]:[mc,"#fff6d8",mc,"#ffffff"],boss?120:70,boss?900:550,boss?5:4);add("poof",cx,cy,500);
       for(let i=0;i<(boss?8:3);i++){const c=add("coin",cx,cy,800);const dx=(Math.random()-.5)*90,dy=-40-Math.random()*40;c.animate([{transform:"translate(-50%,-50%)"},{transform:`translate(calc(-50% + ${dx/2}px),calc(-50% + ${dy}px))`,offset:.45},{transform:`translate(calc(-50% + ${dx}px),calc(-50% + 30px))`,opacity:0}],{duration:780,easing:"ease-out",fill:"forwards"})}
       if(boss){shake(true);banner("Victoire !","","win",1300)}},
     loot(icon,rare){if(!fx)return;const m=monBox();if(!m)return;if(MONDE.drop(icon,rare)){if(rare)parts(m.x+m.w/2,m.y+m.h/2,14,["#ffd36a","#fff","#b98cff"],80,800);return}const e=add("loot"+(rare?" rare":""),m.x+m.w*(.25+Math.random()*.5),m.y+m.h*.45,rare?1500:1000,icon);if(rare){parts(m.x+m.w/2,m.y+m.h/2,14,["#ffd36a","#fff","#b98cff"],80,800);shake(false)}},
     ko(){if(!fx)return;replayCls(A(),"kofx");banner("K.O.","","ko",2000);const hb=heroBox();if(hb)parts(hb.x+hb.w/2,hb.y+hb.h/2,14,["#ff5a4a","#6a2030","#fff"],70,800);shake(true)},
-    lvl(n){if(!fx)return;const hb=heroBox();if(hb){add("pillar",hb.x+hb.w/2,0,1100);parts(hb.x+hb.w/2,hb.y+hb.h*.6,20,["#ffd36a","#fff6d8","#ffb03c"],90,1000)}banner("Niveau "+n+" !","+"+PTS_PER_LVL+" points","lvl",1500)},
+    lvl(n){if(!fx)return;const hb=heroBox();{const h=$("ahero");if(h&&!h.hidden&&!calm())h.animate([{translate:"0 0"},{translate:"0 -22px",offset:.35,easing:"ease-in"},{translate:"0 0",offset:.7},{translate:"0 -5px",offset:.85},{translate:"0 0"}],{duration:620,easing:"ease-out"})}
+      if(hb){add("pillar",hb.x+hb.w/2,0,1100);parts(hb.x+hb.w/2,hb.y+hb.h*.6,20,["#ffd36a","#fff6d8","#ffb03c"],90,1000)}banner("Niveau "+n+" !","+"+PTS_PER_LVL+" points","lvl",1500)},
     flash(col){if(!fx)return;const e=add("flash",0,0,500);e.style.background=col},
     omega(n){const o=document.createElement("div");o.className="omegafx";o.innerHTML=`<div class="om">Ω</div><b>Oméga ${n}</b><span>Une nouvelle vie commence</span>`;document.body.appendChild(o);for(let i=0;i<24;i++){const r=document.createElement("i");r.style.setProperty("--a",(i*15)+"deg");o.appendChild(r)}setTimeout(()=>o.remove(),2600)},
-    ach(name){if(!fx)return;banner("Succès !",name,"ach",1500)}
+    ach(name){if(!fx)return;banner("Succès !",name,"ach",1500)},
+    /* début d'un événement météo : grand titre à sa couleur, pendant que le ciel change */
+    wx(e){if(!fx||calm())return;const b=banner(e.n,e.txt,"wx",2200);if(b)b.style.setProperty("--wc",e.c)}
   }})();
 function kill(){
   if(fx){FX.death(MON[S.mon.id].boss);if(!MONDE.coins(MON[S.mon.id].boss?10:1+(Math.random()*3|0)))VIE.coinFly();if(MON[S.mon.id].boss)VIE.cheer()}
@@ -79,9 +84,9 @@ function kill(){
   S.kills++;S.best[m.id]=(S.best[m.id]||0)+1;dirty=true;let dropTxt="";qProg("kill",m.id);qProg("killEl",d.el);
   if(d.boss&&mode!=="tour"){const n=addRes(d.drop[0],1+(Math.random()<(st.pros-1)/4?1:0));if(n)dropTxt=`, ${n>1?n+"× ":""}${d.drop[1]}`;
     {const nb=addRes(d.bres[0],(mode==="donjon"?2:1)+(Math.random()<Math.min(.9,(st.pros-1)/3)?1:0));if(nb)dropTxt+=`, ${nb>1?nb+"× ":""}${d.bres[1]}`}
-    if(Math.random()<.25){S.seen["tb_"+d.zone]=1;giveTrophy("tb_"+d.zone);if(fx)FX.loot(itIcon(ITEMS["tb_"+d.zone]),1);log(`Butin rare : ${ITEMS["tb_"+d.zone].name} !`,"g");if(fx)toast(`Trophée de boss obtenu !`)}}
+    if(Math.random()<.25){S.seen["tb_"+d.zone]=1;giveTrophy("tb_"+d.zone);if(fx)FX.loot(itIcon(ITEMS["tb_"+d.zone]),2);log(`Butin rare : ${ITEMS["tb_"+d.zone].name} !`,"g");if(fx)toast(`Trophée de boss obtenu !`)}}
   else if(!d.boss){(LOOT[d.id]||[]).forEach(l=>{const ch=lootChance(d.id,l.p);let n=Math.floor(ch)+(Math.random()<ch%1?1:0);if(n<=0)return;
-      if(l.item){S.seen[l.id]=1;giveTrophy(l.id);if(fx)FX.loot(itIcon(ITEMS[l.id]),1);log(`Butin rare : ${ITEMS[l.id].name} !`,"g");if(fx)toast(`Trophée obtenu : ${d.name}`);return}
+      if(l.item){S.seen[l.id]=1;giveTrophy(l.id);if(fx)FX.loot(itIcon(ITEMS[l.id]),2);log(`Butin rare : ${ITEMS[l.id].name} !`,"g");if(fx)toast(`Trophée obtenu : ${d.name}`);return}
       const first=!seen(l.id);n=addRes(l.id,n);if(!n)return;if(fx)FX.loot(resIcon(RES[l.id]),l.p<.06);dropTxt+=`, ${n>1?n+"× ":""}${l.p<.06?`<b style="color:var(--gold)">${l.n}</b>`:l.n}`;
       if(l.p<.06){log(`Butin ${rareLbl(l.p).toLowerCase()} : <b>${l.n}</b> (${Math.round(l.p*1000)/10} %)${first?" · première fois !":""}`,"g");if(fx)toast(`${first?"Découverte":"Butin rare"} : ${l.n}`)}
       else if(first&&fx)toast(`Nouveau butin découvert : ${l.n}`)})}

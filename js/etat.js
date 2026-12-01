@@ -251,8 +251,10 @@ function resetRun({keepOpts=true,keepName=false,backupKey=null}={}){
 /* ================= Utilitaires ================= */
 const $=id=>document.getElementById(id);
 const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
-const fmt=n=>{n=Math.floor(n);if(n<0)return"-"+fmt(-n);const f=S&&S.opt&&S.opt.numFmt;if(f==="full")return n.toLocaleString("fr-FR");if(f==="sci"&&Math.abs(n)>=1e5)return n.toExponential(2).replace("e+","e");
-  if(n<1e5)return n.toLocaleString("fr-FR");if(n<1e7)return(n/1e3).toFixed(1)+" k";
+/* un seul formateur français, réutilisé (toLocaleString en recrée un à chaque appel : très lent quand les chiffres défilent) */
+const NFR=new Intl.NumberFormat("fr-FR"),frN=n=>n<1000?String(n):NFR.format(n);
+const fmt=n=>{n=Math.floor(n);if(n<0)return"-"+fmt(-n);const f=S&&S.opt&&S.opt.numFmt;if(f==="full")return frN(n);if(f==="sci"&&Math.abs(n)>=1e5)return n.toExponential(2).replace("e+","e");
+  if(n<1e5)return frN(n);if(n<1e7)return(n/1e3).toFixed(1)+" k";
   const e=Math.floor(Math.log10(n)/3),u=NUM_SUF[e];if(!u)return n.toExponential(2).replace("e+","e");return(n/Math.pow(1000,e)).toFixed(e===2?1:2)+" "+u};
 /* Abréviations des grands nombres : k mille, M million, B milliard, T trillion, qu quadrillion, Q quintillion, sx sextillion,
    Sp septillion, Oc octillion, No nonillion, Dc décillion (au-delà : notation scientifique) */
@@ -263,8 +265,30 @@ let dirty=true, fx=true;
    à chaque image. Réglage « Images par seconde » à 30 (S.opt.fps) : une image sur deux est sautée. Une erreur dans une partie
    n'arrête pas les autres. */
 const FRAME={L:[],t:0,add(f){this.L.push(f);if(this.L.length===1)requestAnimationFrame(FRAME.run)},
-  run(t){requestAnimationFrame(FRAME.run);if(S&&S.opt&&S.opt.fps===30&&t-FRAME.t<1000/30-4)return;FRAME.t=t;
+  run(t){requestAnimationFrame(FRAME.run);const cap=PERF.get().cap;if(cap&&t-FRAME.t<1000/cap-3)return;const d=t-FRAME.t;FRAME.t=t;PERF.watch(d,cap);
     for(const f of FRAME.L)try{f(t)}catch(e){console.error(e)}}};
+/* Réglage « Performances » (Options › Affichage) :
+   Économie : 30 images/s, décor repeint 20 fois par seconde (ciel 8 fois), moins de particules ;
+   Normal : 60 images/s au plus (écrans 120/144 Hz compris), décor repeint 30 fois par seconde (ciel 15 fois) ;
+   Qualité : toutes les images de l'écran, ciel repeint à chaque image.
+   Si beaucoup d'images arrivent en retard en mode Normal, le jeu passe une fois tout seul en Économie (avec un message). */
+const PERF={L:{eco:{cap:30,sky:125,deco:50,parts:.4},normal:{cap:60,sky:66,deco:33,parts:1},qualite:{cap:0,sky:0,deco:0,parts:1}},
+  get(){const p=S&&S.opt&&S.opt.perf;return this.L[p]||this.L.normal},
+  n:0,late:0,bad:0,w0:0,fr:0,fT:0,fps:0,
+  watch(d,cap){if(!(d>0)||d>1000)return;this.fr++;const now=performance.now();if(now-this.fT>=500){this.fps=Math.round(this.fr*1000/(now-this.fT));this.fr=0;this.fT=now;this.show()}
+    if(!S||!S.cls||!S.opt||S.opt.perf!=="normal"||!S.opt.perfAuto||document.hidden)return;
+    this.n++;if(d>(cap?1000/cap:16.7)*1.8)this.late++;
+    if(now-this.w0>=10000){const r=this.n>60?this.late/this.n:0;this.bad=r>.25?this.bad+1:0;this.n=this.late=0;this.w0=now;
+      if(this.bad>=2){this.bad=0;S.opt.perf="eco";S.opt.perfAuto=false;toast("Le jeu ralentit : passage en mode Économie (Options › Affichage › Performances)",1);
+        log("Le jeu ralentissait : réglage Performances passé en Économie. Vous pouvez le changer dans Options › Affichage.","w");dirty=true}}},
+  show(){const on=S&&S.opt&&S.opt.fpsShow;let e=document.getElementById("fpsBox");if(!on){if(e)e.hidden=true;return}
+    if(!e){e=document.createElement("div");e.id="fpsBox";e.className="fpsbox";e.setAttribute("aria-hidden","true");document.body.appendChild(e)}e.hidden=false;e.textContent=this.fps+" i/s"}};
+/* Travaux de fond pendant les temps calmes (images des monstres, décors des mondes, sauvegarde) : une tâche à la fois,
+   seulement quand le navigateur a du temps libre entre deux images. IDLE.add(clé, f) ignore une clé déjà en attente. */
+const IDLE={Q:[],K:new Set(),on:false,
+  add(k,f){if(this.K.has(k))return;this.K.add(k);this.Q.push([k,f]);this.wake()},
+  wake(){if(this.on||!this.Q.length)return;this.on=true;const ric=window.requestIdleCallback||(cb=>setTimeout(()=>cb({timeRemaining:()=>12,didTimeout:false}),60));
+    ric(d=>{this.on=false;let n=0;while(this.Q.length&&(n===0?d.timeRemaining()>6||d.didTimeout:d.timeRemaining()>10)){const[k,f]=this.Q.shift();this.K.delete(k);n++;try{f()}catch(e){console.error(e)}}this.wake()},{timeout:4000})}};
 /* Place la bulle là où elle ne cache rien : dans le décor libre à gauche du panneau ouvert, au-dessus de la barre de sorts ;
    si le panneau occupe presque tout l'écran (fenêtre étroite, téléphone), en haut de l'écran. */
 function placeToast(t){const st=t.style;st.left=st.top=st.bottom=st.maxWidth="";t.classList.remove("ttop");
@@ -275,7 +299,10 @@ function placeToast(t){const st=t.style;st.left=st.top=st.bottom=st.maxWidth="";
   st.left=(L+R)/2+"px";st.bottom=y+"px";st.maxWidth=(R-L-24)+"px"}
 function toast(msg,force){const tm=S&&S.opt&&S.opt.toasts;if(!force&&(tm==="none"||tm==="important"&&!/niveau|succès|boss|quête|trophée|éclat|donjon|record|légendaire|épique|braises|averse|tempête|secousses|dorée|étoilée|brume/i.test(msg)))return;const t=$("toast");t.textContent=msg;t.hidden=false;placeToast(t);t.style.opacity=1;clearTimeout(toast.h);toast.h=setTimeout(()=>{t.style.opacity=0;setTimeout(()=>t.hidden=true,300)},2200)}
 const LOG_MAX=60;
-function log(html,cls="w"){S.log.unshift({h:html,c:cls,t:Date.now()});S.log.length=Math.min(S.log.length,LOG_MAX);renderLog()}
+/* le journal est réécrit au plus une fois par seconde (tout de suite après un moment calme), même si les messages pleuvent */
+let logT=0,logTm=0;
+function log(html,cls="w"){S.log.unshift({h:html,c:cls,t:Date.now()});S.log.length=Math.min(S.log.length,LOG_MAX);
+  const w=1000-(Date.now()-logT);if(w<=0){logT=Date.now();renderLog()}else if(!logTm)logTm=setTimeout(()=>{logTm=0;logT=Date.now();renderLog()},w)}
 /* rejoue l'animation CSS d'une classe. La classe est retirée tout de suite et remise à l'image suivante,
    toutes ensemble : un seul recalcul de la page par image, même quand les coups pleuvent. */
 const replayQ=[];let replayRaf=0;

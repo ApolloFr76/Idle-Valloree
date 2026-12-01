@@ -83,7 +83,10 @@ function drawPots(){const ids=POTIONS.map(p=>p[0]).filter(id=>S.res[id]>0),AB=S.
     return id===heal1?`<span class="potw">${b}<label class="autot potab" title="Boire une potion de soin sous ${S.opt.potThreshold} % de PV"><input type="checkbox" id="autoPot" ${S.autoPot?"checked":""}> Auto</label></span>`:b}).join("")+(up("potauto")&&!heal1?`<label class="autot" style="margin:0"><input type="checkbox" id="autoPot" ${S.autoPot?"checked":""}> Boire une potion de soin sous ${S.opt.potThreshold} % de PV</label>`:""):""}
 
 /* ================= Événements ================= */
-function startEvent(){const e=EVENTS[rnd(0,EVENTS.length-1)];S.ev={id:e.id,until:S.time+EV_DUR};log(`Événement : <b style="color:${e.c}">${e.n}</b> pendant 2 minutes. ${e.txt}.`,"g");if(fx){toast(`${e.n} : ${e.txt}`);sfx("event")}drawWeather();dirty=true}
+function startEvent(){const e=EVENTS[rnd(0,EVENTS.length-1)];S.ev={id:e.id,until:S.time+EV_DUR};log(`Événement : <b style="color:${e.c}">${e.n}</b> pendant 2 minutes. ${e.txt}.`,"g");if(fx){toast(`${e.n} : ${e.txt}`);sfx("event");FX.wx(e)}drawWeather();dirty=true}
 /* Météo : le filtre du bandeau est recopié sur tout le décor de la page (prairie sous les menus). */
-function drawWeather(){const w=$("weather"),c="weather"+(S.ev&&(!S.opt||S.opt.weatherFx)?" on w-"+S.ev.id:"");w.className=c;VIE.weather()}
+/* météo : arrivée en fondu (1,5 s) ; à la fin, l'effet s'efface aussi en douceur au lieu de disparaître d'un coup */
+let wEndT=0;
+function drawWeather(){const w=$("weather"),on=S.ev&&(!S.opt||S.opt.weatherFx);clearTimeout(wEndT);
+  if(on)w.className="weather on w-"+S.ev.id;else if(w.classList.contains("on")&&!(S.opt&&S.opt.reduceMotion)){w.classList.remove("on");wEndT=setTimeout(()=>{w.className="weather"},1600)}else w.className="weather";VIE.weather()}
 

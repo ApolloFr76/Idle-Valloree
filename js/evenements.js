@@ -90,6 +90,8 @@ document.addEventListener("click",e=>{ptrDown=false;
     case"atClose":atSel=null;renderPanel(true);break;
     case"noop":break;
     case"atSel":atSel=atSel===b.dataset.i?null:b.dataset.i;renderPanel();break;
+    case"matWhere":matWhere(b.dataset.r);break;
+    case"craftN":{const it=ITEMS[b.dataset.i];if(it&&canCraft(it)){if(atSel)atSel=null;craftMany(it,+b.dataset.n||10)}break}
     case"craft":{const it=ITEMS[b.dataset.i];if(!canCraft(it))break;if(atSel){atSel=null;renderPanel(true)}it.recipe.forEach(([r,q])=>S.res[r]-=craftQ(q));startForge(it);break}
     case"tmToggle":invMode=invMode==="transmog"?"bag":"transmog";renderPanel(true);break;
     case"tmSlot":tmSlot=b.dataset.s;renderPanel(true);break;
@@ -111,6 +113,9 @@ document.addEventListener("click",e=>{ptrDown=false;
     case"ofSave":ofDelArm=-1;outfitSave(+b.dataset.i);renderPanel(true);break;
     case"ofDel":outfitDel(+b.dataset.i);dirty=true;renderPanel(true);break;
     case"ofWear":ofDelArm=-1;outfitWear(+b.dataset.i);renderPanel();break;
+    case"recy":{const i=S.items.find(x=>x.u===+b.dataset.u);if(!i||!recyOk(i))break;const sk=stackKey(i);recycle([i]);nextInStack(sk);renderPanel(true);break}
+    case"recyStack":{const k=b.dataset.k,L=S.items.filter(x=>stackKey(x)===k&&recyOk(x));if(!L.length)break;recycle(L);nextInStack(k);renderPanel(true);break}
+    case"fuse":fuse(+b.dataset.u);renderPanel(true);break;
     case"sellItem":{const u=+b.dataset.u,i=S.items.find(x=>x.u===u);if(!i||isLk(i))break;const it=ITEMS[i.id],v=Math.round(it.price*(1+.2*(i.e||0))*sellMult()*rarOf(i).m);S.items=S.items.filter(x=>x.u!==u);gainEcus(v);nextInStack(stackKey(i));toast(`${it.name} vendu : +${fmt(v)} écus`);renderPanel();break}
     case"ench":{const u=+b.dataset.u,i=S.items.find(x=>x.u===u),it=ITEMS[i.id],e=i.e||0,cost=enchCost(i);if(S.ecus<cost||e>=10)break;S.ecus-=cost;
       if((arb("r6")&&e<5)||Math.random()<Math.max(.2,.9-.07*e)){i.e=e+1;inc("enchOk");mx("enchMax",i.e);toast(`Réussite ! ${it.name} +${i.e}`);log(`Enchantement réussi : ${it.name} +${i.e}.`,"g")}else{toast("L'enchantement a échoué. Les écus sont perdus.");inc("enchKo")}renderPanel();break}
@@ -156,7 +161,7 @@ document.addEventListener("change",e=>{const ds=e.target.dataset||{};
   if(ds.sell){S.sellCfg=S.sellCfg||{};(S.sellCfg[ds.sell]=S.sellCfg[ds.sell]||{}).on=e.target.checked;renderPanel(true);return}
   if(ds.keep!=null){S.sellCfg=S.sellCfg||{};const v=Math.max(0,Math.floor(+e.target.value||0));(S.sellCfg[ds.keep]=S.sellCfg[ds.keep]||{}).keep=v;e.target.value=v;renderPanel(true);return}
   if(e.target.id==="zoneSel"){goZone(+e.target.value);e.target.blur();return}if(e.target.dataset&&e.target.dataset.ouv!=null){OUV.assign(+e.target.dataset.ouv,e.target.value);renderPanel();return}if(e.target.id==="autoPot"){S.autoPot=e.target.checked;potSig="";return}if(e.target.dataset&&e.target.dataset.autobuff){S.autoBuff=S.autoBuff||{};S.autoBuff[e.target.dataset.autobuff]=e.target.checked;potSig="";drawPots();return}if(e.target.id==="invSub"){invSub=e.target.value;invP=0;invSellArm=false;renderPanel();return}if(e.target.id==="invRar"){invRar=+e.target.value;invP=0;invSellArm=false;renderPanel();return}if(e.target.id==="tmZone"){tmZone=+e.target.value;renderPanel(true);return}if(e.target.id==="tmCls"){tmCls=e.target.value;renderPanel(true);return}const b=e.target.closest('[data-a="auto"]');if(b){S.auto[b.dataset.s]=b.checked}});
-$("monBtn").addEventListener("pointerdown",e=>{if(!S.cls||!S.mon||S.ko>0)return;e.preventDefault();FX.pt(e);doClick(false)});
+$("monBtn").addEventListener("pointerdown",e=>{if(!S.cls||!S.mon||S.ko>0)return;e.preventDefault();if(!playerClickAllowed()){clickFlood();return}FX.pt(e);doClick(false,true)});   /* limite vérifiée en premier : un clic refusé ne coûte presque rien */
 document.addEventListener("visibilitychange",()=>{if(document.hidden){beginAfk();save()}else{const s=settleAfk();if(s){boot2();if(comeShow(s))showOffline(s)}}});
 window.addEventListener("pagehide",()=>{beginAfk();save()});
 document.addEventListener("mouseover",e=>{if(typeof SITE==="undefined"||!e.target||!e.target.closest)return;const b=e.target.closest(".mr:not(:disabled)");if(b&&b.dataset.r)SITE.preview(b.dataset.r)});

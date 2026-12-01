@@ -4,7 +4,10 @@
    Rendement décroissant (logarithme) : CRIT_OVER_K × log10(1 + surplus / 100), qui monte de 0 au niveau 200 au plein effet au niveau 1000. */
 /* Classes agiles (multiplicateur d'esquive > 1 : Archer, Lame-danseuse, Ombre) : l'esquive au-delà de 60 % accélère les attaques,
    au-delà du plafond habituel de 0,3 s, à partir du niveau P2_LVL (200). Bonus = DODGE_SPD_K × surplus, au plus +DODGE_SPD_MAX ; second plafond : jamais moins de ATK_MIN s entre deux coups, élixirs compris. */
-const DODGE_CAP=.6,DODGE_SPD_K=.6,DODGE_SPD_MAX=.5,ATK_MIN=.15,DODGE_SPD_RAMP=800;   /* le bonus monte de 0 au niveau 200 à son plein effet au niveau 1000 */
+const DODGE_CAP=.6,DODGE_SPD_K=.6,DODGE_SPD_MAX=.5,ATK_MIN=.15,DODGE_SPD_RAMP=800;
+/* Agilité au-delà de la vitesse maximale (un coup toutes les 0,3 s atteint) : les points d'Agilité placés donnent des coups
+   en plus à chaque attaque de base, jusqu'à AGI_X coups (la moitié avec AGI_H points). Les sorts n'en profitent pas. */
+let AGI_X=1.5,AGI_H=4000;   /* le bonus monte de 0 au niveau 200 à son plein effet au niveau 1000 */
 /* Bonus de dégâts commun à toutes les classes (rythme général du jeu) */
 const GLOBAL_DMG=1.2;
 const CRIT_OVER_K=1;
@@ -28,11 +31,11 @@ function stats(){
   s.prospection+=2*secN("eau",s.eau);s.crit+=secN("air",s.air)/2;s.critBonus=secN("feu",s.feu)/100;s.cdRed=Math.min(.85,secN("sagesse",s.sagesse)/100+s.pctCdr/100);s.dbl=Math.min(1,secN("agi",s.agi)/100+(P.dbl||0));s.resPct=secN("terre",s.terre)/100;
   let bd=1,bdef=1,bspd=1,bcrit=0,bpros=1,bxp=1,bdot=1;S.buffs.forEach(b=>{if(b.k==="dot")bdot*=b.v;if(b.k==="pros")bpros*=b.v;if(b.k==="xp")bxp*=b.v;if(b.k==="dmg")bd*=b.v;if(b.k==="def")bdef*=b.v;if(b.k==="spd")bspd*=b.v;if(b.k==="crit")bcrit+=b.v});
   s.crit+=talV("t_prec");s.prospection+=Math.round(talV("t_pros"));
-  s.maxHp=Math.round((50+8*S.lvl+2*s.vit)*C.hpMult*(P.hp||1)*(1+talV("t_vie")/100)*arbHpMult()*(1+secN("vit",s.vit)/100)*(1+s.pctHp/100));
+  s.maxHp=Math.round((50+8*S.lvl+2*s.vit)*C.hpMult*(C.lateHp?1+C.lateHp[0]*Math.min(1,Math.max(0,S.lvl-1)/C.lateHp[1]):1)*(P.hp||1)*(1+talV("t_vie")/100)*arbHpMult()*(1+secN("vit",s.vit)/100)*(1+s.pctHp/100));
   s.el="neutre";let best=0;["feu","eau","terre","air"].forEach(e=>{if(s[e]>best){best=s[e];s.el=e}});
   s.elPow=(s.el==="neutre"?0:s[s.el])+s.puissance;
   if(C.rage&&s.maxHp>0)bd*=1+C.rage*Math.max(0,Math.min(1,1-S.hp/s.maxHp));   /* Berserker : ×(1 + 2 × PV perdus) */
-  s.hit=(5+S.lvl*1.5+s.dmg)*(1+s.elPow/100)*bd*GLOBAL_DMG*C.dmgMult*(P.dmg||1)*(P.gold?1+goldDmg()/100:1)*(C.bastion?1+C.bastion*Math.max(0,Math.log10(s.maxHp/1e4)):1)*(C.comboDmg?1+comboK()*(S.combo||0):1)*(C.runeK?1+C.runeK*runeE()*(S.buffs.some(b=>b.k==="rune")?2:1):1)*(C.lateDmg?1+C.lateDmg[0]*Math.min(1,Math.max(0,S.lvl-1)/C.lateDmg[1]):1)*(C.earlyDmg?1+C.earlyDmg[0]*Math.max(0,1-Math.max(0,S.lvl-1)/C.earlyDmg[1]):1)*(1+s.pctDmg/100)*(1+towerPct(S.tower?.best||0)/100)*(1+talV("t_force")/100)*arbDmgMult(s)*(1+soulBonus()/100)*(1+.01*achN())*(S.ev&&EVENTS.find(e=>e.id===S.ev.id)?.el===s.el?1.3:1);
+  s.hit=(5+S.lvl*1.5+s.dmg)*(1+s.elPow/100)*bd*GLOBAL_DMG*C.dmgMult*(P.dmg||1)*(P.gold?1+goldDmg()/100:1)*(C.bastion?1+C.bastion*Math.max(0,Math.log10(s.maxHp/1e4)):1)*(C.comboDmg?1+comboK()*(S.combo||0):1)*(C.idleDmg?1+C.idleDmg[0]*Math.max(0,1-(S.combo||0)/C.idleDmg[1]):1)*(C.runeK?1+C.runeK*runeE()*(S.buffs.some(b=>b.k==="rune")?2:1):1)*(C.lateDmg?1+C.lateDmg[0]*Math.min(1,Math.max(0,S.lvl-1)/C.lateDmg[1]):1)*(C.earlyDmg?1+C.earlyDmg[0]*Math.max(0,1-Math.max(0,S.lvl-1)/C.earlyDmg[1]):1)*(1+s.pctDmg/100)*(1+towerPct(S.tower?.best||0)/100)*(1+talV("t_force")/100)*arbDmgMult(s)*(1+soulBonus()/100)*(1+.01*achN())*(S.ev&&EVENTS.find(e=>e.id===S.ev.id)?.el===s.el?1.3:1);
   s.spellMult=(C.spellMult||1)*(1+s.pctSpell/100);
   s.leech=(C.leech||0)+(P.leech||0)+s.pctLeech/100;
   /* DoT : chance d'en poser à chaque coup (stat / (stat + 400), 50 % max) et dégâts par charge et par seconde */
@@ -43,12 +46,13 @@ function stats(){
   s.superC=Math.max(0,Math.min(100,s.crit+bcrit-100));s.critShow=Math.min(200,s.crit+bcrit);   /* affichage : de 0 à 200 % */s.critOver=Math.max(0,s.crit+bcrit-200);s.critM=+(C.critMult+s.critBonus+(arb("g3")?.2:0)+critOverM(s.critOver)*Math.min(1,Math.max(0,(S.lvl-P2_LVL)/DODGE_SPD_RAMP))).toFixed(2);
   s.dotCrit=1+DOT_CRIT*s.critC/100*(s.critM*(1+s.superC/100)-1);for(const k in s.dotPer)s.dotPer[k]*=s.dotCrit;
   s.dodgeOver=C.dodgeMult>1&&S.lvl>=P2_LVL?Math.max(0,s.agi/(s.agi+400)*C.dodgeMult-DODGE_CAP):0;s.spdOver=Math.min(DODGE_SPD_MAX,DODGE_SPD_K*s.dodgeOver)*Math.min(1,Math.max(0,(S.lvl-P2_LVL)/DODGE_SPD_RAMP));
-  s.interval=Math.max(ATK_MIN,Math.max(.3,1.3/(1+s.agi/150)/Math.max(.2,1+s.pctSpd/100))/(1+s.spdOver)/bspd);
+  {const raw=1.3/(1+s.agi/150)/Math.max(.2,1+s.pctSpd/100),pa=Math.max(0,(S.alloc&&S.alloc.agi)||0);s.interval=Math.max(ATK_MIN,Math.max(.3,raw)/(1+s.spdOver)/bspd);
+   s.xtra=raw<.3&&pa>0?AGI_X*pa/(pa+AGI_H):0}
   s.dodge=S.buffs.some(b=>b.k==="dodge")?1:Math.min(DODGE_CAP,s.agi/(s.agi+400)*C.dodgeMult);   /* Voile de l'Ombre : esquive totale */
   s.pctXp+=fishN();s.prospection=Math.round(s.prospection*bpros);s.def=C.def*bdef*(1-s.resPct)*Math.max(.2,1-s.pctDef/100);s.regen=C.regen;s.xpM=(1+s.sagesse/100)*(1+s.pctXp/100)*(1+.1*omegaN())*arbXpMult()*bxp*(evOn("nuit")?1.5:1)*(1+.1*profMaxN());s.pros=s.prospection/100;s.pctEcus+=10*omegaN();
-  s.dps=s.hit*(1+s.critC/100*(s.critM*(1+s.superC/100)-1))*(1+s.dbl)/s.interval;
+  s.dps=s.hit*(1+s.critC/100*(s.critM*(1+s.superC/100)-1))*(1+s.dbl+s.xtra)/s.interval;
   /* estimation des DoT en continu (charges moyennes entretenues par les coups) ajoutée aux dégâts/s */
-  {const hps=(1+s.dbl)/s.interval;s.dotDps=0;for(const k in DOTS){const n=Math.min(DOTS[k].max,s.dotC[k]*hps*DOTS[k].d);s.dotDps+=n*s.dotPer[k]}s.dps+=s.dotDps}
+  {const hps=(1+s.dbl+s.xtra)/s.interval;s.dotDps=0;for(const k in DOTS){const n=Math.min(DOTS[k].max,s.dotC[k]*hps*DOTS[k].d);s.dotDps+=n*s.dotPer[k]}s.dps+=s.dotDps}
   return s;
 }
 function roll(mult,st){if(S.mon)mult*=1+.05*bestTier(S.mon.id);const OC=CLASSES[S.cls],XE=clsExec();if(XE&&S.mon&&S.mon.hp<S.mon.max*XE[0])mult*=XE[1];   /* Ombre : exécution */const r=S.mon?monRes(MON[S.mon.id].el,st.el):0;let v=st.hit*mult*(1-r/100)*(.9+Math.random()*.2),crit=Math.random()*100<st.critC||!!(OC&&OC.firstCrit&&S.mon&&!S.mon.fc&&(S.mon.fc=1)),sup=crit&&Math.random()*100<(st.superC||0);if(crit)v*=st.critM*(sup?2:1);return{v:Math.max(1,Math.round(v)),crit,sup,r}}

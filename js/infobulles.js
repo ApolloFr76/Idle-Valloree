@@ -1,12 +1,23 @@
 /* Info-bulles au survol (data-tip). */
 /* ================= Info-bulles au survol ================= */
+/* Comparaison avec la pièce portée au même endroit (la plus faible des deux pour les anneaux) : chaque statistique
+   « portée → celle-ci » en vert ou en rouge, puis l'effet réel sur vos dégâts par seconde et votre vie si vous l'équipiez. */
+function tipCompare(it,inst,st){const ks=Object.keys(EQ).filter(k=>EQ[k].t===it.slot),sum=o=>Object.values(o).reduce((a,b)=>a+Math.max(0,b),0);
+  let slot=ks.find(k=>!S.equip[k]),ci=null;if(!slot){const L=ks.map(k=>[k,S.items.find(x=>x.u===S.equip[k])]).filter(x=>x[1]).sort((a,b)=>sum(itemStats(a[1]))-sum(itemStats(b[1])));if(!L.length)return"";[slot,ci]=L[0]}
+  const a=ci?itemStats(ci):{},keys=[...new Set([...Object.keys(a),...Object.keys(st)])],lbl=k=>k==="crit"?"% critique":STAT_LBL[k];
+  let h=`<div class="tsep"></div><div class="tt">${ci?`Comparé à ${ITEMS[ci.id].name}${ci.e?" +"+ci.e:""} :`:"Emplacement libre :"}</div>`;
+  h+=keys.map(k=>{const x=a[k]||0,y=st[k]||0,d=y-x;return d?`<div class="${d>0?"ts":"tn"}">${lbl(k)} : ${fmt(x)} → <b>${fmt(y)}</b> (${d>0?"+":""}${fmt(d)})</div>`:""}).join("")||`<div class="tt">statistiques identiques</div>`;
+  /* effet réel (panoplies et bonus compris) : on équipe la pièce le temps du calcul, sans rien changer à la partie */
+  if(S.lvl>=it.lvl){const tmp=inst||{u:-1,id:it.id,e:0,r:0},add=!inst,old=S.equip[slot],s0=stats();let s1;if(add)S.items.push(tmp);S.equip[slot]=tmp.u;
+    try{s1=stats()}finally{if(old==null)delete S.equip[slot];else S.equip[slot]=old;if(add)S.items.pop()}
+    const pc=(x,y)=>x>0?(y/x-1)*100:0,f=v=>`${v>=0?"+":""}${v.toFixed(1).replace(".",",")} %`,d=pc(s0.dps,s1.dps),hp=pc(s0.maxHp,s1.maxHp);
+    h+=`<div class="tt">Si vous l'équipez${inst?"":" (commune, +0)"} : dégâts/s <b class="${d>=0?"ts":"tn"}">${f(d)}</b> · vie <b class="${hp>=0?"ts":"tn"}">${f(hp)}</b></div>`}
+  return h}
 function tipItem(it,inst){
   const r=inst?rarOf(inst):null,st=inst?itemStats(inst):it.stats,lvlOk=S.lvl>=it.lvl,eqs=new Set(Object.values(S.equip)),worn=inst&&eqs.has(inst.u);
   let h=`<h4 style="color:${r?r.c:"var(--fg)"}">${it.name}${inst&&inst.e?` +${inst.e}`:""}</h4><div class="tt">${inst?r.n+" · ":""}${it.kind||EQ[it.slot]?.n||""}${worn?" · porté":""}</div><div class="${lvlOk?"tt":"tn"}">Niveau requis : ${it.lvl}</div><div class="tsep"></div>`;
   h+=Object.entries(st).map(([k,v])=>`<div class="${v<0?"tn":"ts"}">${k==="crit"?`+${v} % critique`:`${v<0?"":"+"}${fmt(v)} ${STAT_LBL[k]}`}</div>`).join("");
-  if(inst&&!worn){const ks=Object.keys(EQ).filter(k=>EQ[k].t===it.slot),cu=ks.map(k=>S.equip[k]).find(Boolean),ci=cu&&S.items.find(x=>x.u===cu);
-    if(ci){const a=itemStats(ci),ks2=new Set([...Object.keys(a),...Object.keys(st)]),d=[...ks2].map(k=>[k,(st[k]||0)-(a[k]||0)]).filter(x=>x[1]);
-      h+=`<div class="tsep"></div><div class="tt">Comparé à ${ITEMS[ci.id].name} :</div>`+(d.length?d.map(([k,v])=>`<div class="${v>0?"ts":"tn"}">${v>0?"+":""}${fmt(v)} ${k==="crit"?"% critique":STAT_LBL[k]}</div>`).join(""):`<div class="tt">identique</div>`)}}
+  if(!worn&&EQ&&Object.keys(EQ).some(k=>EQ[k].t===it.slot))h+=tipCompare(it,inst,st);
   if(!it.noSet&&it.set&&SETS[it.set]){const T=SETS[it.set],sc=setCounts()[it.set]||0,nx=setSteps(it.set).find(n=>n>sc),cb=setClsBonus(it.set),act=setClsActive(it.set);
     h+=`<div class="tsep"></div><div class="tg">Panoplie ${T.name} · ${Math.min(T.n,sc)}/${T.n} portées</div><div class="tt">${T.boss?"Panoplie de boss · toutes classes":`Panoplie de classe : ${CLASSES[T.cls].name}`}</div><div class="tt">À farmer : ${MON[T.mon].name}</div>${cb?`<div class="${sc>=4&&act?"ts":"tt"}">${sc>=4&&act?"★":"☆"} Bonus ${CLASSES[T.cls].name} (4 p.) : ${statsTxt(cb)}${act?"":" (inactif pour votre classe)"}</div>`:""}${nx?`<div class="tt">À ${nx} pièces : ${statsTxt(SETB(it.set)[nx])}</div>`:`<div class="tt">Tous les paliers sont actifs</div>`}`}
   if(typeof VIS_SLOTS!=="undefined"&&VIS_SLOTS.includes(it.slot)&&it.set)h+=`<div class="${S.skins&&S.skins[it.id]?"ts":"tt"}">${S.skins&&S.skins[it.id]?"✦ Apparence débloquée (Garde-robe)":"◇ Apparence débloquée à l'obtention"}</div>`;
@@ -90,6 +101,6 @@ function tipPos(e){const t=$("tip");if(!t._w){t._w=t.offsetWidth;t._hh=t.offsetH
 document.addEventListener("pointermove",e=>{if(e.pointerType==="touch"||!S||!S.cls)return;const el=e.target.closest&&e.target.closest('.tile[data-v],.eslot[data-s],[data-tip]');const t=$("tip");
   if(!el){if(tipEl){tipEl=null;t.hidden=true}return}
   if(el!==tipEl){tipEl=el;const h=tipFor(el);if(!h){t.hidden=true;return}tipSet(h)}tipPos(e)});
-document.addEventListener("pointerdown",()=>{tipEl=null;$("tip").hidden=true},true);
+document.addEventListener("pointerdown",()=>{tipEl=null;const t=$("tip");if(!t.hidden)t.hidden=true},true);
 setInterval(()=>{if(tipEl&&!$("tip").hidden){if(!tipEl.isConnected){tipEl=null;$("tip").hidden=true;return}const h=tipFor(tipEl);if(h)tipSet(h)}},500);
 

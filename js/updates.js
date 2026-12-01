@@ -1,5 +1,32 @@
 /* Notes de mise à jour accessibles depuis le bouton parchemin. */
 const UPDATE_LOGS=[
+  {date:"1er décembre 2026",title:"Artisanat, aura de combo, comparaison des objets et équilibrage",items:[
+    "Agilité : une fois la vitesse d'attaque maximale atteinte (un coup toutes les 0,3 s), vos points d'Agilité ne sont plus perdus. Ils donnent des coups de base en plus à chaque attaque, jusqu'à +150 % (+75 % avec 4 000 points). Les sorts n'en profitent pas.",
+    "Lame-danseuse : sans combo, elle gagne +19 % de dégâts. Ce bonus s'efface peu à peu jusqu'à 50 de combo, donc rien ne change quand on clique. Elle passe d'environ 0,62 à 0,75 fois la classe du milieu sans cliquer (exception voulue : c'est une classe faite pour cliquer).",
+    "Nouvel équilibre des classes en fin de partie : plus une classe est solide, moins elle tape fort, et inversement. Les dégâts changent progressivement jusqu'au niveau 1000, le début de partie ne change pas.",
+    "Classes solides, beaucoup moins résistantes et un peu moins fortes : vie divisée par 3 en fin de partie pour le Gardien, le Guerrier, le Géomancien et le Berserker (elles étaient presque immortelles), avec des dégâts en baisse : Gardien -15 %, Guerrier -21 %, Berserker -32 %, Géomancien -7 %.",
+    "Classes moyennes : -35 % de vie en fin de partie pour le Pillard, le Druide et l'Alchimiste. Dégâts : Druide -29 % (il était beaucoup trop fort), Alchimiste -8 %, Pillard -5 %.",
+    "Classes fragiles, dégâts en hausse : Archer +92 % (au lieu de +50 %), Invocateur +42 %, Mage +20 %, Ombre +16 %, Chronomancien +6 %. Le Runiste, déjà très fort, perd 3 %.",
+    "Runiste : ses dégâts de base passent de 180 % à 137 %. Il dépassait toutes les autres classes de loin (environ 1,7 fois la classe du milieu). Il reste parmi les plus forts (environ 1,3), en contrepartie de sa fragilité.",
+    "Atelier : bouton « ×N » à côté de Fabriquer pour forger jusqu'à 10 pièces d'un coup, sans mini-jeu (chances de base, forge rapide comprise). Un résumé donne les raretés obtenues, et la meilleure pièce est équipée si l'emplacement est libre.",
+    "Atelier : un matériau qui manque est maintenant un bouton. Il indique le monstre et le monde qui le donnent et y emmène le héros (ou ouvre les Métiers pour les ressources de récolte).",
+    "Inventaire : recyclage des pièces du sac. Il rend 25 % des matériaux de la recette en commun, 35 % en rare, 50 % en épique, 70 % en légendaire, plus la moitié des écus dépensés en enchantements. Les pièces portées, verrouillées, rangées dans une tenue et les trophées ne sont jamais recyclés.",
+    "Inventaire : fusion de 3 pièces identiques de même rareté en 1 pièce de la rareté au-dessus, qui garde le meilleur enchantement des trois.",
+    "Enchantement : avant de payer, un aperçu montre les statistiques de la pièce après l'enchantement et l'effet sur vos dégâts par seconde et votre vie.",
+    "Info-bulles des objets : chaque statistique est comparée à la pièce portée (« 21 → 105 »), à la plus faible des deux pour les anneaux, avec l'effet réel sur vos dégâts par seconde et votre vie si vous l'équipiez. Fonctionne aussi dans l'Atelier.",
+    "Combat : une aura entoure le héros et grandit avec le combo (paliers 20, 50, 100 et 150). Les chiffres de dégâts prennent la couleur de votre élément, avec ▲ sur les coups efficaces et ▼ sur les coups résistés.",
+    "Fluidité : sur le site, le décor d'un nouveau monde est peint en arrière-plan, sans plus aucun gel. La carte du monde est dessinée en une seule image (environ 250 éléments en moins dans la page)."]},
+  {date:"1er décembre 2026",title:"Un jeu plus fluide",items:[
+    "Changer de monde ne fige plus le jeu : le décor du monde suivant et les images de ses monstres sont préparés pendant les moments calmes, les 4 derniers mondes visités restent en mémoire, et le passage se fait en marchant avec un fondu.",
+    "Nouveau réglage Options › Affichage › Performances : Économie (30 images par seconde, décor plus calme, moins de particules), Normal (60 images par seconde au plus, même sur un écran 120 ou 144 Hz) ou Qualité. L'ancien réglage « 30 images par seconde » devient Économie.",
+    "Si le jeu ralentit beaucoup en mode Normal, il passe une fois tout seul en Économie, avec un message (désactivable). Un compteur d'images par seconde peut aussi s'afficher en bas à gauche.",
+    "Décor moins gourmand : le paysage est repeint 30 fois par seconde (à chaque image pendant la marche), le ciel moins souvent, les halos des champignons sont préparés une fois pour toutes. Héros et monstres restent à 60 images par seconde.",
+    "Cliquer très vite (avec un auto-clic par exemple) ne fait plus geler le jeu. La limite reste de 20 clics comptés par seconde ; au-delà, le monstre ignore la souris jusqu'à la seconde suivante.",
+    "Après un blocage de quelques secondes, le temps de jeu perdu est rattrapé en douceur au lieu d'un seul coup. Le journal de combat se met à jour au plus une fois par seconde, et la sauvegarde régulière attend un moment libre.",
+    "Attaques au corps à corps plus vivantes : petit élan avant le coup, arrêt sur image à l'impact et recul du monstre. Les coups ordinaires très rapprochés s'additionnent dans un seul chiffre (« 12 k ×3 »), les critiques restent à part.",
+    "Animations : petit saut du héros au passage de niveau, rugissement des boss à leur arrivée, éclats aux couleurs du monstre vaincu, rayon de lumière sur le butin rare (violet) et les trophées (orange), grand titre au début d'un événement météo et fin en fondu.",
+    "Le tiroir des onglets s'ouvre sans recalculer toute la page (le combat glisse sur le côté), et les gros onglets (Collection, Atelier, Inventaire) se remettent à jour moins souvent pendant le combat.",
+    "Tout respecte les options « Réduire les animations » et « Secousses de l'arène »."]},
   {date:"30 novembre 2026",title:"Deuxième passif pour chaque classe et critique au-delà de 200 %",items:[
     "Le critique au-delà de 200 % (100 % de critique + 100 % de super critique) n'est plus perdu : il augmente vos dégâts critiques, avec un rendement décroissant. Toutes les classes en profitent, surtout l'Archer, l'Ombre et la Lame-danseuse.",
     "Chaque classe gagne un deuxième passif au niveau 200 : Vétéran (Guerrier), Flèche double (Archer), Bouclier de mana (Mage), Représailles (Gardien), Terre fertile (Druide), Boucle temporelle (Chronomancien), Soif de sang (Berserker).",

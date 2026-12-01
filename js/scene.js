@@ -11,7 +11,8 @@ const SCENE=(()=>{
   /* act = {el, sets:{idle,atk,...} (fonctions qui renvoient 10 urls), cur, t0, fd (ms par image), hold, period, off, last} */
   /* sc : agrandissement des images avec marge (monstres, petites bêtes), pour garder la même taille à l'écran */
   function setSrc(a,u,sc){if(a.last!==u&&a.el){a.el.src=u;a.last=u;const z=sc||"";if(a.el.style.scale!==z)a.el.style.scale=z}}
-  function frame(a,t){
+  let stopU=0;   /* arrêt à l'impact : l'image du monstre se fige un court instant */
+  function frame(a,t){if(a===mon&&t<stopU)return;
     if(a.cur!=="idle"){const i=Math.floor((t-a.t0)/a.fd);const L=a.sets[a.cur]();if(i<10){setSrc(a,L[i],L.sc);return}if(a.hold&&t<a.t0+10*a.fd+a.hold){setSrc(a,L[9],L.sc);return}a.cur="idle"}
     const cyc=(t+a.off)/a.period,i=Math.floor(cyc*10)%10;const L=a.blink&&Math.floor(cyc)%3===2?a.sets.blink():a.sets.idle();setSrc(a,L[i],L.sc)}
   function play(a,anim,fd=30,hold=0){if(!a||!a.sets[anim])return;a.cur=anim;a.t0=now();a.fd=fd;a.hold=hold}
@@ -89,10 +90,12 @@ const SCENE=(()=>{
     drawDots();
     drawFam();if(famA.id&&!famA.el.hidden)frame(famA,t)}
 
-  return{
+  return{hitStop(ms){if(!calm())stopU=Math.max(stopU,now()+ms)},
     init(){FRAME.add(loop)},
     hero(anim,hold=0){play(hero,anim,anim==="cast"?26:30,hold);if(famA.id&&anim==="atk"&&Math.random()<.5)play(famA,"atk",30)},
     /* « touché » n'interrompt pas l'élan d'attaque : sinon, en cliquant vite, on ne voit jamais le monstre frapper */
+    /* rugissement d'entrée d'un boss : le monstre fait son mouvement d'attaque, plus lentement */
+    monRoar(){play(mon,"atk",55)},
     monHurt(){if(mon.cur==="atk"&&now()-mon.t0<10*mon.fd)return;play(mon,"hurt",36)},
     drawPals,nextWave,drawQueue,walkIn,advance,lag};
 })();

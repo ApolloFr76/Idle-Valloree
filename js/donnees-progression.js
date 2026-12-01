@@ -103,10 +103,12 @@ const MK_MIN=.5,MK_MAX=2,MK_STEP=60,MK_SELL=.002;
 
 /* Réglages par défaut (onglet Options) */
 /* Réglages : complète et répare les valeurs absentes ou invalides (ex. NaN) */
-function fixOpts(o){o=Object.assign({},OPT_DEF,o||{});for(const k in OPT_DEF){const d=OPT_DEF[k];if(typeof d==="number"){const v=o[k]==null||o[k]===""?NaN:+o[k];o[k]=Number.isFinite(v)?v:d}else if(typeof d==="boolean"&&typeof o[k]!=="boolean")o[k]=d;else if(typeof d==="string"&&typeof o[k]!=="string")o[k]=d}return o}
+function fixOpts(o){if(o&&o.perf==null&&+o.fps===30)o=Object.assign({},o,{perf:"eco"});   /* ancien réglage « 30 images/s » : devient Économie */
+  o=Object.assign({},OPT_DEF,o||{});if(!PERF_LVL.includes(o.perf))o.perf="normal";for(const k in OPT_DEF){const d=OPT_DEF[k];if(typeof d==="number"){const v=o[k]==null||o[k]===""?NaN:+o[k];o[k]=Number.isFinite(v)?v:d}else if(typeof d==="boolean"&&typeof o[k]!=="boolean")o[k]=d;else if(typeof d==="string"&&typeof o[k]!=="string")o[k]=d}return o}
 const OPT_DEF={
   sfx:true,music:false,vol:.5,volSfx:.8,volMusic:.5,hitSfx:true,
   textSize:100,reduceMotion:false,dmgNums:"all",weatherFx:true,shake:true,logLines:8,numFmt:"short",showHint:true,
   potThreshold:30,autoSellFull:false,koRetreat:false,autoFightBoss:true,autoDungeon:true,autoTower:false,autoQuest:true,autoZone:true,autoFortune:true,autoClick:true,pauseHidden:false,confirmPrest:true,forgeQte:true,tips:true,goals:true,goalsOpen:true,goalsN:4,forgeSpeed:1,
   toasts:"all",logKills:true,logLoot:true,logQuests:true,
-  keys:true,keyCaps:true,saveEvery:10,offline:true,showArmor:true,theme:"parchemin",fps:60};
+  keys:true,keyCaps:true,saveEvery:10,offline:true,showArmor:true,theme:"parchemin",fps:60,perf:"normal",perfAuto:true,fpsShow:false};
+const PERF_LVL=["eco","normal","qualite"];

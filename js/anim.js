@@ -7,7 +7,10 @@ const ANIM=(()=>{
   const R=(a,b)=>a+Math.random()*(b-a);
   const box=el=>{const a=A().getBoundingClientRect(),r=el.getBoundingClientRect();return{x:r.left-a.left,y:r.top-a.top,w:r.width,h:r.height,cx:r.left-a.left+r.width/2,cy:r.top-a.top+r.height/2}};
   const add=(cls,x,y,ms,html)=>{const e=document.createElement("div");e.className="an "+cls;e.style.left=x+"px";e.style.top=y+"px";if(html)e.innerHTML=html;A().appendChild(e);if(ms)setTimeout(()=>e.remove(),ms);return e};
-  const parts=(x,y,n,cols,spread=60,ms=550,sz=4,up=0)=>{if(calm())n=Math.ceil(n/3);n=Math.min(n,40-A().getElementsByClassName("ap").length);   /* 40 particules max à la fois */for(let i=0;i<n;i++){const e=add("ap",x,y,ms),a=Math.random()*Math.PI*2,d=spread*R(.4,1),s=sz+(Math.random()*3|0);
+  /* particules : les petits carrés déjà créés sont réutilisés (pas de création ni de destruction d'éléments à chaque coup) */
+  const POOL=[];
+  const pt=(x,y,ms)=>{const e=POOL.pop()||document.createElement("div");e.className="an ap";e.style.left=x+"px";e.style.top=y+"px";A().appendChild(e);setTimeout(()=>{e.remove();e.getAnimations().forEach(a=>a.cancel());if(POOL.length<60)POOL.push(e)},ms);return e};
+  const parts=(x,y,n,cols,spread=60,ms=550,sz=4,up=0)=>{if(calm())n=Math.ceil(n/3);const pk=PERF.get().parts;n=Math.min(Math.ceil(n*pk),Math.round(40*pk)-A().getElementsByClassName("ap").length);   /* 40 particules max à la fois (16 en Économie) */for(let i=0;i<n;i++){const e=pt(x,y,ms),a=Math.random()*Math.PI*2,d=spread*R(.4,1),s=sz+(Math.random()*3|0);
     e.style.width=e.style.height=s+"px";e.style.background=cols[i%cols.length];
     e.animate([{transform:"translate(-50%,-50%)",opacity:1},{transform:`translate(calc(-50% + ${Math.cos(a)*d}px),calc(-50% + ${Math.sin(a)*d-up}px))`,opacity:0}],{duration:ms*R(.7,1),easing:"cubic-bezier(.2,.7,.4,1)",fill:"forwards"})}};
   const shake=big=>{if(!S.opt.shake||calm())return;replayCls(A(),big?"shake2":"shake")};
@@ -17,6 +20,8 @@ const ANIM=(()=>{
   /* déplacement du héros (Web Animations, prend le pas sur l'animation de repos) */
   function move(frames,ms,ease="ease-in-out"){const h=H();if(!h||calm())return;h.getAnimations().forEach(a=>{if(a instanceof CSSAnimation)return;a.cancel()});h.animate(frames,{duration:ms,easing:ease})}
   const gap=()=>{const h=H(),m=M();if(!h||!m)return 60;const a=h.getBoundingClientRect(),b=m.getBoundingClientRect();return Math.max(20,b.left-a.right+30)};
+  /* impact d'un coup : le monstre se fige 60 ms et recule un peu (au plus un arrêt toutes les 150 ms) */
+  let impT=0;function impact(px){const t=performance.now();if(t-impT<150)return;impT=t;SCENE.hitStop(60);if(px)knock(px,180)}
   function knock(px=14,ms=260){const i=M()&&M().querySelector("img");if(!i||calm())return;i.animate([{transform:"translateX(0)"},{transform:`translateX(${px}px) rotate(${px/3}deg)`,offset:.3},{transform:"translateX(0)"}],{duration:ms,easing:"ease-out"})}
   function banner(txt,cls){const a=A();a.querySelectorAll(".fx.banner").forEach(x=>x.remove());const e=document.createElement("div");e.className="fx banner sbanner "+cls;e.innerHTML=`<b>${txt}</b>`;e.style.setProperty("--d","1200ms");a.appendChild(e);setTimeout(()=>e.remove(),1200)}
   /* projectile d'un point à un autre, avec courbe et traînée */
@@ -33,19 +38,20 @@ const ANIM=(()=>{
 
   /* ---------- Attaques de base ---------- */
   function basic(){const h=H(),m=M();if(!h||h.hidden||!m)return;const hb=box(h),mb=box(m);
-    if(S.cls==="guerrier"||S.cls==="berserk"||S.cls==="lame"||S.cls==="ombre"||S.cls==="pillard"){pose("atk",170);move([{transform:"translateX(0)"},{transform:"translateX(18px)",offset:.4},{transform:"translateX(0)"}],200);flip=!flip;
-      setTimeout(()=>{add("slash3"+(flip?" rev":""),mb.x+mb.w*.3,mb.y+mb.h*.2,280);parts(mb.x+mb.w*.4,mb.cy,5,["#fff","#ffe27a","#c9ced6"],34,300,3)},70)}
-    else if(S.cls==="gardien"){pose("atk",190);move([{transform:"translateX(0)"},{transform:"translateX(24px)",offset:.35},{transform:"translateX(0)"}],220);
-      setTimeout(()=>{add("shieldhit",mb.x+mb.w*.3,mb.cy,300);add("shockline",mb.x+mb.w*.25,mb.cy,300);knock(8,200)},80)}
+    /* corps à corps : petit recul d'élan, coup, arrêt sur image à l'impact, puis retour */
+    if(S.cls==="guerrier"||S.cls==="berserk"||S.cls==="lame"||S.cls==="ombre"||S.cls==="pillard"){pose("atk",170);move([{transform:"translateX(0)"},{transform:"translateX(-5px)",offset:.18},{transform:"translateX(18px)",offset:.45},{transform:"translateX(0)"}],230);flip=!flip;
+      setTimeout(()=>{add("slash3"+(flip?" rev":""),mb.x+mb.w*.3,mb.y+mb.h*.2,280);parts(mb.x+mb.w*.4,mb.cy,5,["#fff","#ffe27a","#c9ced6"],34,300,3);impact(5)},95)}
+    else if(S.cls==="gardien"){pose("atk",190);move([{transform:"translateX(0)"},{transform:"translateX(-6px)",offset:.2},{transform:"translateX(24px)",offset:.45},{transform:"translateX(0)"}],250);
+      setTimeout(()=>{add("shieldhit",mb.x+mb.w*.3,mb.cy,300);add("shockline",mb.x+mb.w*.25,mb.cy,300);knock(8,200);impact(0)},105)}
     else if(S.cls==="archer"){const n=now()<hasteUntil?2:1;for(let k=0;k<n;k++)setTimeout(()=>{pose("atk",110);move([{transform:"translateX(0)"},{transform:"translateX(-5px)",offset:.3},{transform:"translateX(0)"}],160);
-        setTimeout(()=>shoot("arw",hb.x+hb.w*.85,hb.y+hb.h*.45+k*6,mb.x+mb.w*.4,mb.cy+R(-8,8),190,12,"rgba(255,255,255,.5)",()=>{const st=add("arw stuck",mb.x+mb.w*.38,mb.cy+R(-10,10),600);st.style.transform=`rotate(${R(-15,15)}deg)`}),90)},k*120)}
+        setTimeout(()=>shoot("arw",hb.x+hb.w*.85,hb.y+hb.h*.45+k*6,mb.x+mb.w*.4,mb.cy+R(-8,8),190,12,"rgba(255,255,255,.5)",()=>{const st=add("arw stuck",mb.x+mb.w*.38,mb.cy+R(-10,10),600);st.style.transform=`rotate(${R(-15,15)}deg)`;impact(3)}),90)},k*120)}
     else if(S.cls==="alchi"){pose("atk",200);const tip={x:hb.x+hb.w*.92,y:hb.y+hb.h*.12},G=["#ff8a3a","#ffd36a","#c8402a"];
       setTimeout(()=>shoot("flask fire",tip.x,tip.y,mb.x+mb.w*.42,mb.cy,260,26,"",()=>{const b=add("burst2",mb.x+mb.w*.42,mb.cy,320);b.style.setProperty("--c",G[0]);parts(mb.x+mb.w*.42,mb.cy,7,G,44,380,3)}),90)}
     else if(S.cls==="peste"){pose("atk",200);const tip={x:hb.x+hb.w*.92,y:hb.y+hb.h*.12},G=["#7ad04a","#b8f08a","#3f7a2a"];
       setTimeout(()=>shoot("flask",tip.x,tip.y,mb.x+mb.w*.42,mb.cy,260,26,"",()=>{const b=add("burst2",mb.x+mb.w*.42,mb.cy,320);b.style.setProperty("--c",G[0]);parts(mb.x+mb.w*.42,mb.cy,6,G,40,380,3);
         /* au plus 6 bulles à l'écran : en cliquant vite, elles ne s'empilent plus */const nb=Math.min(3,6-A().getElementsByClassName("toxbub").length);for(let k=0;k<nb;k++){const e=add("toxbub",mb.x+mb.w*R(.3,.7),mb.y+mb.h*R(.45,.8),900);e.style.animationDelay=(k*80)+"ms"}}),110)}
     else{pose("atk",200);const c=elc(),tip={x:hb.x+hb.w*.92,y:hb.y+hb.h*.12};const rune=add("rune",tip.x,tip.y,320);rune.style.setProperty("--c",c[0]);
-      setTimeout(()=>shoot("orb2",tip.x,tip.y,mb.x+mb.w*.42,mb.cy,240,8,c[1],()=>{const b=add("burst2",mb.x+mb.w*.42,mb.cy,320);b.style.setProperty("--c",c[0]);parts(mb.x+mb.w*.42,mb.cy,6,c,40,350,3)}),110)}}
+      setTimeout(()=>shoot("orb2",tip.x,tip.y,mb.x+mb.w*.42,mb.cy,240,8,c[1],()=>{const b=add("burst2",mb.x+mb.w*.42,mb.cy,320);b.style.setProperty("--c",c[0]);parts(mb.x+mb.w*.42,mb.cy,6,c,40,350,3);impact(0)}),110)}}
 
   /* ---------- Sorts ---------- */
   /* délai avant l'impact (ms) : les dégâts du sort sont appliqués à ce moment-là */
