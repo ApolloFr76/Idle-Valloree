@@ -1095,6 +1095,8 @@ test("33. Tour plus dangereuse quand on dÃ©passe les monstres, vol de vie limitÃ
     S = fresh(); S.lvl = 100; if (towerAtkK(100) !== 1) throw new Error("No tower bonus while under the monsters' level");
     S.lvl = 5000; if (towerAtkK(10) !== TOWER_KMAX) throw new Error("Tower attack bonus is capped");
     S.lvl = 1514; const k = towerAtkK(270); if (!(k > 2 && k < TOWER_KMAX)) throw new Error("Tower attack bonus near the end game, got " + k);
+    S.mode = "tour"; S.tower = { best: 270, cur: 270 }; if (towerPress() !== 1) throw new Error("Tower pressure full near the end game");
+    S.lvl = 100; if (towerPress() !== 0) throw new Error("No tower pressure while under the monsters' level"); S.mode = "zone"; if (towerPress() !== 0) throw new Error("No pressure outside the tower");
     S = fresh(); S.cls = "berserk"; S.lvl = 500; S.mon = { id: Object.keys(MON)[0], lvl: 1, hp: 1e30, max: 1e30, atk: 1, xp: 1, ecus: 1 };
     const mh = stats().maxHp; S.hp = 1; S.time = 100; hitMon.lb = 0; hitMon.lt = 100; S.buffs = [];
     for (let i = 0; i < 50; i++) { S.time += .02; hitMon({ v: 1, crit: false, r: 0 }, "auto") }
