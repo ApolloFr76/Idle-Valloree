@@ -17,7 +17,9 @@ body{padding:0!important;margin:0;background-image:none!important}
 /* ---------- Le monde ---------- */
 .world{position:relative;height:var(--wh);z-index:1;container-type:inline-size;color:var(--cream)}
 .world .arena{position:absolute;inset:0;margin:0;padding:0;border:0;border-radius:0;box-shadow:none!important;background:none!important;overflow:hidden}
-.wcv{position:absolute;left:0;top:0;z-index:0;pointer-events:none;image-rendering:pixelated}
+.wcv{position:absolute;left:0;top:0;z-index:0;pointer-events:none;image-rendering:pixelated;transition:opacity .2s}
+.wcv.wfade{opacity:0}
+.world .arena.wfading{background:#140d18!important}
 .world .weather{z-index:1}
 /* scène : l'équipe à gauche, le monstre à droite, les pieds sur le chemin */
 .world .mon{position:absolute;left:50%;bottom:var(--feet,104px);transform:translateX(-50%);width:min(720px,calc(100% - 24px));height:auto;margin:0;padding:0;z-index:2;
@@ -100,6 +102,10 @@ body{padding:0!important;margin:0;background-image:none!important}
 .gdrop.item>span{left:-15px;top:-30px;width:30px;height:30px;filter:drop-shadow(0 3px 0 rgba(28,16,32,.35))}
 .gdrop.item>span>*{max-width:28px;max-height:28px}
 .gdrop.rare>span{animation:dropGlow .9s ease-in-out infinite alternate}
+.gdrop>.lbeam{position:absolute;left:-9px;bottom:0;width:18px;height:160px;display:block;pointer-events:none;transform-origin:50% 100%;
+  background:linear-gradient(to top,color-mix(in srgb,var(--c) 85%,#fff),color-mix(in srgb,var(--c) 40%,transparent) 55%,transparent);opacity:0;animation:lbeam 1.8s ease-out .35s forwards}
+@keyframes lbeam{0%{opacity:0;transform:scaleY(.15)}18%{opacity:1;transform:scaleY(1)}70%{opacity:.6}100%{opacity:0;transform:scaleY(1)}}
+:root.rm .gdrop>.lbeam{display:none}
 @keyframes dropGlow{from{filter:drop-shadow(0 0 2px #ffe27a)}to{filter:drop-shadow(0 0 9px #ffd36a)}}
 .gdrop.fly{position:fixed;z-index:150;width:auto;height:auto}
 .gdrop.fly>*{position:static}
@@ -167,3 +173,16 @@ img.ouvt{width:16px;height:16px;flex:none;image-rendering:pixelated;margin:0}
   .hudb .pots .btn{font-size:11px;padding:2px 6px}
   .hudb .pots .autot::after{font-size:11px}
 }
+/* aura du combo (rendu.js, live) : paliers 20 / 50 / 100 / 150 */
+.haura{position:absolute;left:50%;bottom:-6px;width:140px;height:150px;translate:-50% 0;pointer-events:none;z-index:0;border-radius:50% 50% 45% 45%;opacity:0;scale:.6;
+  transition:opacity .35s,scale .35s;background:radial-gradient(ellipse at 50% 62%,var(--ac,#fff6d8) 0,color-mix(in srgb,var(--ac,#fff6d8) 55%,transparent) 38%,transparent 70%)}
+.haura[data-t="1"]{--ac:#ffe680;opacity:.6;scale:.75}
+.haura[data-t="2"]{--ac:#ffb020;opacity:.68;scale:.9}
+.haura[data-t="3"]{--ac:#ff5a1a;opacity:.72;scale:1.05}
+.haura[data-t="4"]{--ac:#b44aff;opacity:.78;scale:1.2}
+.haura[data-t="3"],.haura[data-t="4"]{animation:auraPulse 1.1s ease-in-out infinite alternate}
+.haura.up{animation:auraUp .45s ease-out}
+@keyframes auraPulse{from{filter:brightness(.85)}to{filter:brightness(1.25)}}
+@keyframes auraUp{0%{scale:1.6;opacity:1}100%{}}
+:root.rm .haura,:root.perf-eco .haura{animation:none}
+.mon.ko .haura{display:none}
