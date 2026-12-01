@@ -72,7 +72,7 @@ const zoneTop=z=>z.i===ZONES.length-1?Math.max(z.lvl[1],S.lvl-ZONE_LAG):z.lvl[1]
 function spawn(){const z=ZONES[S.zone],d=SCENE.nextWave(z),top=zoneTop(z),progress=Math.max(z.lvl[0],Math.min(top,S.lvl)),lo=Math.max(z.lvl[0],progress-2),hi=Math.max(lo,Math.min(top,progress+2));makeMon(d,rnd(lo,hi))}
 /* Tour : quand vous dépassez de beaucoup le niveau des monstres, ils frappent plus fort (au plus ×TOWER_KMAX) ;
    la défense compte donc aussi en fin de partie. Aucun changement tant que vous n'êtes pas au-dessus de leur niveau. */
-const TOWER_K=4,TOWER_KMAX=10,towerAtkK=(f,L)=>Math.min(TOWER_KMAX,Math.max(1,Math.pow((L||S.lvl)/towerLvl(f),TOWER_K)));
+const TOWER_K=2.5,TOWER_KMAX=5,towerAtkK=(f,L)=>Math.min(TOWER_KMAX,Math.max(1,Math.pow((L||S.lvl)/towerLvl(f),TOWER_K)));
 const towerLvl=f=>Math.round(f*2+Math.pow(f,1.35)*.25),towerRec=f=>Math.round(6*f+.4*f*f),towerPct=b=>.5*dimR(b/2)*2;
 /* Étage de départ de la tour : 80 % du record, mais jamais un étage où le monstre tiendrait plus de 10 s
    face aux dégâts actuels (héros + compagnons). */
