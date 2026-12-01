@@ -5,7 +5,7 @@ const BK_WHY={auto:"automatique",import:"avant un import",restore:"avant une res
 function bkHTML(){const L=bkList();return`<div class="sec"><h3>Sauvegardes de secours</h3><p class="small muted">Une copie de votre partie est gardée toutes les 15 minutes dans ce navigateur, ainsi qu'avant un import ou une nouvelle partie. Les ${BK_MAX} plus récentes sont conservées.</p>
   ${L.length?`<div class="olist">${L.map((b,i)=>`<div class="orow"><div class="ol"><b>${new Date(b.t).toLocaleString("fr-FR",{dateStyle:"short",timeStyle:"short"})}</b><span>${esc(b.name||"")} · ${CLASSES[b.cls]?CLASSES[b.cls].name:""} niveau ${b.lvl}${b.prest?" · Ω "+b.prest:""} · ${BK_WHY[b.why]||b.why}${bkArm===i?`<br><b>Remplacer la partie actuelle par cette copie ?</b>`:""}</span></div><div class="oc">${bkArm===i?`<button class="btn dng" data-a="bkLoad" data-i="${i}">Oui, restaurer</button>`:`<button class="btn" data-a="bkLoad" data-i="${i}">Restaurer</button>`}</div></div>`).join("")}</div>`:`<p class="small muted">Aucune copie pour l'instant.</p>`}
   <div class="row"><button class="btn" data-a="bkNow">Créer une copie maintenant</button></div></div>`}
-function applyOpts(){if(!S||!S.opt)return;const O=S.opt,de=document.documentElement;document.body.classList.toggle("kcaps",!!(O.keys&&O.keyCaps)&&!matchMedia("(hover: none) and (pointer: coarse)").matches);de.classList.toggle("rm",!!O.reduceMotion);["sombre","contraste"].forEach(t=>de.classList.toggle("th-"+t,O.theme===t));const app=$("app");if(app)app.style.zoom=O.textSize/100;
+function applyOpts(){if(!S||!S.opt)return;const O=S.opt,de=document.documentElement;de.classList.toggle("perf-eco",O.perf==="eco");if(typeof PERF!=="undefined")PERF.show();document.body.classList.toggle("kcaps",!!(O.keys&&O.keyCaps)&&!matchMedia("(hover: none) and (pointer: coarse)").matches);de.classList.toggle("rm",!!O.reduceMotion);["sombre","contraste"].forEach(t=>de.classList.toggle("th-"+t,O.theme===t));const app=$("app");if(app)app.style.zoom=O.textSize/100;
   const h=$("hint");if(h)h.hidden=!O.showHint;setVol();if(AC)musicSync();if($("weather"))drawWeather();if($("log")&&S.log)renderLog();potSig=""}
 const optFmt=(k,v)=>(v=Number.isFinite(+v)?v:OPT_DEF[k],0)||k.startsWith("vol")?Math.round(v*100)+" %":k==="textSize"||k==="potThreshold"?v+" %":k==="forgeSpeed"?"×"+v:v;
 function pOpts(){
@@ -44,7 +44,9 @@ function pOpts(){
   if(otab==="aff")h+=`<div class="sec"><h3>Affichage</h3><div class="olist">
     ${seg("theme","Thème des panneaux","",[["parchemin","Parchemin"],["sombre","Sombre"],["contraste","Contraste"]])}
     ${rng("textSize","Taille de l'interface","",80,130,5)}
-    ${seg("fps","Images par seconde","30 : animations un peu moins fluides, mais moins de calcul (batterie du téléphone).",[[60,"60"],[30,"30"]])}
+    ${seg("perf","Performances",({eco:"Économie : 30 images par seconde, décor plus calme et moins de particules. Idéal pour un ordinateur lent ou un téléphone sur batterie.",normal:"Normal : 60 images par seconde au plus, même sur un écran 120 ou 144 Hz.",qualite:"Qualité : toutes les images que l'écran peut afficher, décor animé au maximum."})[O.perf],[["eco","Économie"],["normal","Normal"],["qualite","Qualité"]])}
+    ${sw("perfAuto","Passer en Économie si le jeu ralentit","En mode Normal, si beaucoup d'images arrivent en retard, le jeu passe tout seul en Économie (une seule fois, avec un message).")}
+    ${sw("fpsShow","Compteur d'images par seconde","Affiche en bas à gauche le nombre d'images par seconde.")}
     ${seg("numFmt","Format des nombres","Exemple : "+({short:"1,5 M",full:"1 500 000",sci:"1.50e6"})[O.numFmt],[["short","Abrégé"],["full","Complet"],["sci","Scientifique"]])}
     ${seg("dmgNums","Chiffres de dégâts","",[["all","Tous"],["crit","Critiques et soins"],["none","Aucun"]])}
     ${seg("logLines","Journal de combat","",[[0,"Masqué"],[4,"4 lignes"],[8,"8"],[15,"15"]])}
