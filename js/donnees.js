@@ -23,7 +23,7 @@ const CLASSES = {
             {id:"d3",name:"Rempart",lvl:25,cd:30,txt:"Dégâts subis ÷2 10 s, soigne 15 %",fx:[{t:"buff",k:"def",v:.5,d:10},{t:"heal",p:.15}]}]},
 };
 /* Druide (clé « peste » gardée pour les sauvegardes) : chaque attaque empoisonne. Ses dégâts directs sont faibles, ses dégâts sur la durée (DoT) ×1,6. */
-CLASSES.peste={name:"Druide",col:"#4f7a4a",desc:"Empoisonne à chaque coup : faibles coups directs, énormes dégâts sur la durée.",base:{sagesse:10,poison:20},critMult:1.6,def:.95,regen:.012,hpMult:1,dodgeMult:1,dmgMult:.9,earlyDmg:[.3,800],lateDmg:[-.24,1000],lateHp:[-.35,1000],spellMult:1,cdMult:1,dotMult:2.16,autoDot:"poison",
+CLASSES.peste={name:"Druide",col:"#4f7a4a",desc:"Empoisonne à chaque coup : faibles coups directs, énormes dégâts sur la durée. En cliquant, son poison s'empile bien plus haut (jusqu'à 55 charges à 150 de combo).",base:{sagesse:10,poison:20},critMult:1.6,def:.95,regen:.012,hpMult:1,dodgeMult:1,dmgMult:.9,earlyDmg:[.3,800],lateDmg:[-.24,1000],lateHp:[-.35,1000],spellMult:1,cdMult:1,dotMult:2.16,autoDot:"poison",
   spells:[{id:"p1",name:"Fiole toxique",lvl:1,cd:6,txt:"Frappe à 120 % et ajoute 3 charges de poison",fx:[{t:"hit",m:1.2},{t:"dot",k:"poison",n:3}]},
           {id:"p2",name:"Miasme",lvl:10,cd:18,txt:"Dégâts sur la durée ×2 pendant 8 s",fx:[{t:"buff",k:"dot",v:2,d:8}]},
           {id:"p3",name:"Purge",lvl:25,cd:30,txt:"Fait exploser toutes les charges (poison, brûlure, gelure, saignement) d'un coup",fx:[{t:"purge",m:1.5}]}]};
@@ -43,7 +43,7 @@ CLASSES.invoc={name:"Invocateur",col:"#8a4ac8",desc:"Classe des compagnons : ils
           {id:"i2",name:"Pacte",lvl:10,cd:20,txt:"Compagnons ×1,5 pendant 10 s",fx:[{t:"buff",k:"ally",v:1.5,d:10}]},
           {id:"i3",name:"Armée spectrale",lvl:25,cd:35,txt:"Invoque 5 esprits (400 %/s chacun) pendant 15 s",fx:[{t:"summon",n:5,m:4,d:15}]}]};
 /* Alchimiste : maître des potions (élixirs ×2 de durée, soins +50 %), chaque coup pose de la Brûlure, ses fioles alimentent le Grand œuvre */
-CLASSES.alchi={name:"Alchimiste",col:"#e0823a",desc:"Maître des potions : ses élixirs durent deux fois plus longtemps et ses potions de soin rendent 50 % de plus. Chaque coup pose de la Brûlure.",base:{sagesse:10,brulure:20},critMult:1.7,def:1,regen:.012,hpMult:1,dodgeMult:1,dmgMult:1.05,earlyDmg:[.4,800],lateDmg:[-.03,1000],lateHp:[-.35,1000],spellMult:1,cdMult:1,dotMult:2.15,autoDot:"brulure",potBoost:{d:2,heal:1.5},
+CLASSES.alchi={name:"Alchimiste",col:"#e0823a",desc:"Maître des potions : ses élixirs durent deux fois plus longtemps et ses potions de soin rendent 50 % de plus. Chaque coup pose de la Brûlure, qui s'empile bien plus haut en cliquant (jusqu'à 27 charges à 150 de combo).",base:{sagesse:10,brulure:20},critMult:1.7,def:1,regen:.012,hpMult:1,dodgeMult:1,dmgMult:1.05,earlyDmg:[.4,800],lateDmg:[-.03,1000],lateHp:[-.35,1000],spellMult:1,cdMult:1,dotMult:2.15,autoDot:"brulure",potBoost:{d:2,heal:1.5},
   spells:[{id:"al1",name:"Fiole incendiaire",lvl:1,cd:6,txt:"Frappe à 200 % et ajoute 3 charges de brûlure",fx:[{t:"hit",m:2},{t:"dot",k:"brulure",n:3}]},
           {id:"al2",name:"Distillation",lvl:10,cd:40,txt:"Boit gratuitement un de vos élixirs qui n'est pas encore actif (sans le consommer) ; sinon rend 25 % des PV",fx:[{t:"brew",p:.25}]},
           {id:"al3",name:"Grand œuvre",lvl:25,cd:30,txt:"Fait exploser d'un coup toutes les charges du monstre (brûlure, poison, gelure, saignement), à 200 %",fx:[{t:"purge",m:2}]}]};

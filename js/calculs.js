@@ -52,7 +52,7 @@ function stats(){
   s.pctXp+=fishN();s.prospection=Math.round(s.prospection*bpros);s.def=C.def*bdef*(1-s.resPct)*Math.max(.2,1-s.pctDef/100);s.regen=C.regen;s.xpM=(1+s.sagesse/100)*(1+s.pctXp/100)*(1+.1*omegaN())*arbXpMult()*bxp*(evOn("nuit")?1.5:1)*(1+.1*profMaxN());s.pros=s.prospection/100;s.pctEcus+=10*omegaN();
   s.dps=s.hit*(1+s.critC/100*(s.critM*(1+s.superC/100)-1))*(1+s.dbl+s.xtra)/s.interval;
   /* estimation des DoT en continu (charges moyennes entretenues par les coups) ajoutée aux dégâts/s */
-  {const hps=(1+s.dbl+s.xtra)/s.interval;s.dotDps=0;for(const k in DOTS){const n=Math.min(DOTS[k].max,s.dotC[k]*hps*DOTS[k].d);s.dotDps+=n*s.dotPer[k]}s.dps+=s.dotDps}
+  {const hps=(1+s.dbl+s.xtra)/s.interval;s.dotDps=0;for(const k in DOTS){const n=Math.min(dotMax(k),s.dotC[k]*hps*DOTS[k].d);s.dotDps+=n*s.dotPer[k]}s.dps+=s.dotDps}
   return s;
 }
 function roll(mult,st){if(S.mon)mult*=1+.05*bestTier(S.mon.id);const OC=CLASSES[S.cls],XE=clsExec();if(XE&&S.mon&&S.mon.hp<S.mon.max*XE[0])mult*=XE[1];   /* Ombre : exécution */const r=S.mon?monRes(MON[S.mon.id].el,st.el):0;let v=st.hit*mult*(1-r/100)*(.9+Math.random()*.2),crit=Math.random()*100<st.critC||!!(OC&&OC.firstCrit&&S.mon&&!S.mon.fc&&(S.mon.fc=1)),sup=crit&&Math.random()*100<(st.superC||0);if(crit)v*=st.critM*(sup?2:1);return{v:Math.max(1,Math.round(v)),crit,sup,r}}
@@ -76,6 +76,9 @@ const TOWER_K=2.5,TOWER_KMAX=5,towerAtkK=(f,L)=>Math.min(TOWER_KMAX,Math.max(1,M
 /* Pression de la tour : quand le bonus d'attaque est actif, chaque coup reçu retire au moins TOWER_FLOOR de la vie max
    (plein effet dès ×2) et le vol de vie y rend au plus TOWER_LEECH de la vie max par seconde. Les classes très solides peuvent donc y tomber. */
 const TOWER_FLOOR=.07,TOWER_LEECH=.01,towerPress=()=>S.mode==="tour"&&S.tower?Math.min(1,Math.max(0,towerAtkK(S.tower.cur)-1)):0;
+/* Piles de DoT : en cliquant, le poison du Druide et la brûlure de l'Alchimiste s'empilent plus haut,
+   +3 % du maximum par point de combo (à 150 de combo : 10 → 55 piles de poison, 5 → 27 de brûlure). Sans combo, rien ne change. */
+const DOT_COMBO_K=.03,DOT_COMBO_CAP=150,dotMax=k=>{const D=DOTS[k],C=CLASSES[S.cls];return C&&C.autoDot===k&&(k==="poison"||k==="brulure")?Math.floor(D.max*(1+DOT_COMBO_K*Math.min(S.combo||0,DOT_COMBO_CAP))):D.max};
 const towerLvl=f=>Math.round(f*2+Math.pow(f,1.35)*.25),towerRec=f=>Math.round(6*f+.4*f*f),towerPct=b=>.5*dimR(b/2)*2;
 /* Étage de départ de la tour : 80 % du record, mais jamais un étage où le monstre tiendrait plus de 10 s
    face aux dégâts actuels (héros + compagnons). */

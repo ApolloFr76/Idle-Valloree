@@ -57,7 +57,7 @@ function spFxTxt(f,st,C){const sm=st.spellMult||C.spellMult||1,x=v=>"×"+String(
     return`${L[f.k]||"Bonus"} ${f.k==="crit"?"+"+f.v+" %":x(f.v)} pendant ${f.d} s`}
   return""}
 /* Attaque du monstre telle que le héros la subit : défense de classe, résistance (Terre) et buffs, cadence ralentie par la gelure */
-function monAtkTip(m,st){const dmg=Math.max(1,Math.round(m.atk*st.def)),g=S.mdot&&S.mdot.gelure?S.mdot.gelure.n*DOTS.gelure.slow:0,iv=String(+(2*(1+g)).toFixed(1)).replace(".",","),hits=Math.ceil(st.maxHp/dmg),dp=Math.round((1-st.def)*100);
+function monAtkTip(m,st){const dmg=Math.max(1,Math.round(m.atk*st.def)),g=S.mdot&&S.mdot.gelure?Math.min(DOTS.gelure.max,S.mdot.gelure.n)*DOTS.gelure.slow:0,iv=String(+(2*(1+g)).toFixed(1)).replace(".",","),hits=Math.ceil(st.maxHp/dmg),dp=Math.round((1-st.def)*100);
   return`<div>Attaque : <b>${fmt(dmg)}</b> toutes les ${iv} s${g?` <span class="muted">(gelure)</span>`:""}</div><div class="ts">${dp?`${fmt(m.atk)} avant votre défense (${dp>0?"−":"+"}${Math.abs(dp)} %) · `:""}K.O. en ${hits} coup${hits>1?"s":""}${st.dodge>=.01?` · esquive ${Math.round(st.dodge*100)} %`:""}</div>`}
 function tipFor(el){
   const v=el.dataset.v||el.dataset.tip;

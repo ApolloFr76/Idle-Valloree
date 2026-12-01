@@ -17,7 +17,7 @@ function autoSellFull(){if(!S.opt.autoSellFull||!up("vendeur"))return false;
   let g=0,n=0;L.forEach(k=>{const q=sur(k);g+=sellRes(k,q);n+=q});if(typeof offSell!=="undefined"&&offSell){offSell.n+=n;offSell.g+=g}log(`Colporteur : ${fmt(n)} ressources vendues automatiquement (${L.map(k=>RES[k].name).join(", ")}) : +${fmt(g)} écus.`,"g");if(fx)toast(`Vente auto : +${fmt(g)} écus`);return true}
 function addRes(id,n){if(n<=0)return 0;S.res[id]=(S.res[id]||0)+n;if(S.seen)S.seen[id]=1;dirty=true;return n}
 /* ---------- DoT élémentaires (poison, brûlure, gelure, saignement) : S.mdot[type] = {n charges, until} ---------- */
-function addDot(k,n){if(!S.mon||!DOTS[k]||n<=0)return;S.mdot=S.mdot||{};const D=DOTS[k],e=S.mdot[k]||(S.mdot[k]={n:0,until:0,acc:0});e.n=Math.min(D.max,e.n+n);e.until=S.time+D.d;inc("dotStacks",n)}
+function addDot(k,n){if(!S.mon||!DOTS[k]||n<=0)return;S.mdot=S.mdot||{};const D=DOTS[k],e=S.mdot[k]||(S.mdot[k]={n:0,until:0,acc:0});e.n=Math.min(dotMax(k),e.n+n);e.until=S.time+D.d;inc("dotStacks",n)}
 function dotProcs(r,kind){if(kind!=="click"&&kind!=="auto"&&kind!=="spell")return;const t=performance.now();if(!dotProcs.st||t-dotProcs.t>250){dotProcs.t=t;dotProcs.st=stats()}const st=dotProcs.st;
   for(const k in st.dotC){const c=st.dotC[k];if(c>0&&Math.random()<c)addDot(k,1+(k==="saignement"&&r.crit?1:0))}}
 function dotTick(dt,st){if(!S.mon||!S.mdot)return;let tot=0;
