@@ -73,6 +73,9 @@ function spawn(){const z=ZONES[S.zone],d=SCENE.nextWave(z),top=zoneTop(z),progre
 /* Tour : quand vous dépassez de beaucoup le niveau des monstres, ils frappent plus fort (au plus ×TOWER_KMAX) ;
    la défense compte donc aussi en fin de partie. Aucun changement tant que vous n'êtes pas au-dessus de leur niveau. */
 const TOWER_K=2.5,TOWER_KMAX=5,towerAtkK=(f,L)=>Math.min(TOWER_KMAX,Math.max(1,Math.pow((L||S.lvl)/towerLvl(f),TOWER_K)));
+/* Pression de la tour : quand le bonus d'attaque est actif, chaque coup reçu retire au moins TOWER_FLOOR de la vie max
+   (plein effet dès ×2) et le vol de vie y rend au plus TOWER_LEECH de la vie max par seconde. Les classes très solides peuvent donc y tomber. */
+const TOWER_FLOOR=.07,TOWER_LEECH=.01,towerPress=()=>S.mode==="tour"&&S.tower?Math.min(1,Math.max(0,towerAtkK(S.tower.cur)-1)):0;
 const towerLvl=f=>Math.round(f*2+Math.pow(f,1.35)*.25),towerRec=f=>Math.round(6*f+.4*f*f),towerPct=b=>.5*dimR(b/2)*2;
 /* Étage de départ de la tour : 80 % du record, mais jamais un étage où le monstre tiendrait plus de 10 s
    face aux dégâts actuels (héros + compagnons). */
