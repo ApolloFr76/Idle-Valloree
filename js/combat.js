@@ -28,9 +28,11 @@ function purgeDots(m){if(!S.mon||!S.mdot)return 0;const st=stats();let v=0;for(c
   if(v>0)hitMon({v:Math.round(v),crit:false,r:0},"spell");return v}
 /* Écho (Chronomancien) : historique des dégâts des dernières secondes */
 const ECHO=[];
+const LEECH_MAX_S=.05;
 function hitMon(r,kind){
   if(!S.mon||S.ko>0)return;dotProcs(r,kind);if(kind!=="echo"){const t=S.time;ECHO.push([t,r.v]);while(ECHO.length&&ECHO[0][0]<t-6)ECHO.shift()}
-  {const stL=dotProcs.st||stats();if(stL.leech&&(kind==="auto"||kind==="click"||kind==="spell")){const mh=stL.maxHp;S.hp=Math.min(mh,S.hp+mh*stL.leech)}}if(fx&&(kind==="click"||kind==="auto"))heroAtk();S.mon.hp-=r.v;inc("dmg",r.v);mx("maxHit",r.v);if(kind==="click"||kind==="spell")sfx(r.crit?"crit":"hit");
+  {const stL=dotProcs.st||stats();if(stL.leech&&(kind==="auto"||kind==="click"||kind==="spell")){const mh=stL.maxHp,cap=mh*LEECH_MAX_S;   /* vol de vie : au plus LEECH_MAX_S de la vie max par seconde, quelle que soit la vitesse des coups */
+    hitMon.lb=Math.min(cap,(hitMon.lb||0)+cap*Math.max(0,S.time-(hitMon.lt||0)));hitMon.lt=S.time;const h=Math.min(mh*stL.leech,hitMon.lb);hitMon.lb-=h;S.hp=Math.min(mh,S.hp+h)}}if(fx&&(kind==="click"||kind==="auto"))heroAtk();S.mon.hp-=r.v;inc("dmg",r.v);mx("maxHit",r.v);if(kind==="click"||kind==="spell")sfx(r.crit?"crit":"hit");
   if(fx){floatNum((r.sup?"SUPER ":"")+fmt(r.v)+(r.crit?" !":""),(r.sup?"crit super ":r.crit?"crit ":"")+(kind==="dot"?"dot ":"")+(r.r<0?"eff ":r.r>0?"resi ":"")+"el-"+((dotProcs.st||stats()).el||"neutre"),r.crit||r.sup?null:r.v);replayCls($("mon"),"hit");if((r.crit||r.v>S.mon.max*.2)&&kind!=="dot")VIE.ouch();if(r.crit&&(kind==="click"||kind==="spell")&&performance.now()-(hitMon.ct||0)>250){hitMon.ct=performance.now();FX.crit()}}
   if(S.mon.hp<=0)kill();
 }

@@ -1,6 +1,9 @@
 /* Notes de mise à jour accessibles depuis le bouton parchemin. */
 const UPDATE_LOGS=[
   {date:"1er décembre 2026",title:"Artisanat, aura de combo, comparaison des objets et équilibrage",items:[
+    "Tour : quand vous dépassez de beaucoup le niveau de ses monstres, ils frappent plus fort (jusqu'à ×10). Les classes fragiles peuvent de nouveau y mourir en fin de partie, la défense compte enfin. Rien ne change tant que vous n'êtes pas au-dessus de leur niveau.",
+    "Vol de vie : il rend au plus 5 % de la vie maximale par seconde, quelle que soit la vitesse des coups. Le Berserker récupérait plus de la moitié de sa vie chaque seconde.",
+    "Début de partie : les classes trop faibles reçoivent un bonus de dégâts qui s'efface avec les niveaux (Archer +46 %, Alchimiste +40 %, Pillard +35 %, Druide +30 %), les trop fortes un malus du même type (Berserker -35 %, Guerrier -15 %, Chronomancien -15 %, Géomancien -10 %). Il disparaît au niveau 800 (1 200 pour le Chronomancien, 1 500 pour le Pillard).",
     "Agilité : une fois la vitesse d'attaque maximale atteinte (un coup toutes les 0,3 s), vos points d'Agilité ne sont plus perdus. Ils donnent des coups de base en plus à chaque attaque, jusqu'à +150 % (+75 % avec 4 000 points). Les sorts n'en profitent pas.",
     "Lame-danseuse : sans combo, elle gagne +19 % de dégâts. Ce bonus s'efface peu à peu jusqu'à 50 de combo, donc rien ne change quand on clique. Elle passe d'environ 0,62 à 0,75 fois la classe du milieu sans cliquer (exception voulue : c'est une classe faite pour cliquer).",
     "Nouvel équilibre des classes en fin de partie : plus une classe est solide, moins elle tape fort, et inversement. Les dégâts changent progressivement jusqu'au niveau 1000, le début de partie ne change pas.",
